@@ -52,6 +52,9 @@ sealed interface AppSettingsEvent {
   /** The user tapped the privacy row. */
   data object PrivacyClicked : AppSettingsEvent
 
+  /** The user tapped the accessibility mode row. */
+  data object AccessibilityModeClicked : AppSettingsEvent
+
   /** The user tapped the backups row. */
   data object BackupsClicked : AppSettingsEvent
 

@@ -277,6 +277,16 @@ fun AppSettingsScreen(
 
         item {
           Rows.TextRow(
+            text = "Accessibility Mode",
+            icon = SignalIcons.Video.painter,
+            onClick = { onEvent(AppSettingsEvent.AccessibilityModeClicked) },
+            enabled = state.isRegisteredAndUpToDate,
+            modifier = Modifier.selectionHighlight(selectedRoute is AppSettingsRoute.AccessibilityRoute)
+          )
+        }
+
+        item {
+          Rows.TextRow(
             icon = SignalIcons.Backup.imageVector,
             text = stringResource(R.string.AppSettingsScreen__backups),
             onClick = { onEvent(AppSettingsEvent.BackupsClicked) },

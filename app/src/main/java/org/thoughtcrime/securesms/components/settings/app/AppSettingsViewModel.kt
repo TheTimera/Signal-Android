@@ -87,6 +87,7 @@ class AppSettingsViewModel(
       AppSettingsEvent.StoriesClicked -> parentEventEmitter.openSection(AppSettingsRoute.StoriesRoute.Privacy(titleId = R.string.preferences__stories))
       AppSettingsEvent.NotificationsClicked -> parentEventEmitter.openSection(AppSettingsRoute.NotificationsRoute.Notifications)
       AppSettingsEvent.PrivacyClicked -> parentEventEmitter.openSection(AppSettingsRoute.PrivacyRoute.Privacy)
+      AppSettingsEvent.AccessibilityModeClicked -> parentEventEmitter.openSection(AppSettingsRoute.AccessibilityRoute.AccessibilityMode)
       AppSettingsEvent.BackupsClicked -> parentEventEmitter.openSection(AppSettingsRoute.BackupsRoute.Backups())
       AppSettingsEvent.BackupsLongClicked -> {
         if (_state.value.isPrimaryDevice) {
