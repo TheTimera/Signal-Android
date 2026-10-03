@@ -246,6 +246,13 @@ sealed interface AppSettingsRoute : Parcelable, DetailNavKey {
 
   @Serializable
   @Parcelize
+  sealed interface AccessibilityRoute : AppSettingsRoute {
+    @Serializable
+    data object AccessibilityMode : AccessibilityRoute
+  }
+
+  @Serializable
+  @Parcelize
   sealed interface InternalRoute : AppSettingsRoute {
     @Serializable
     data object Internal : InternalRoute
