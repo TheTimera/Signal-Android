@@ -277,7 +277,7 @@ fun AppSettingsScreen(
 
         item {
           Rows.TextRow(
-            text = "Accessibility mode",
+            text = stringResource(R.string.Accessibility__accessibility_mode),
             icon = SignalIcons.Video.painter,
             onClick = { onEvent(AppSettingsEvent.AccessibilityModeClicked) },
             enabled = state.isRegisteredAndUpToDate,
