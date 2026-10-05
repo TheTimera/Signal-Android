@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fork-owned strings. Kept out of this module's strings.xml, which comes from Transifex and is
+  overwritten on every upstream merge. The app module has its own strings_accessibility.xml for the
+  rest of the mode; only the row that opens it is rendered from here.
+-->
+<resources>
+    <string name="Accessibility__accessibility_mode">Accessibility mode</string>
+</resources>
