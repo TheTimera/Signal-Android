@@ -24,6 +24,14 @@ class AccessibilityModeSettingsViewModel : ViewModel() {
         SignalStore.accessibility.iconsAlwaysVisible = event.enabled
         _state.value = _state.value.copy(iconsAlwaysVisible = event.enabled)
       }
+      is AccessibilityModeSettingsEvents.ToggleCameraBackOn -> {
+        SignalStore.accessibility.cameraBackOn = event.enabled
+        _state.value = _state.value.copy(cameraBackOn = event.enabled)
+      }
+      is AccessibilityModeSettingsEvents.SetSelfPipCorner -> {
+        SignalStore.accessibility.selfPipCorner = event.corner
+        _state.value = _state.value.copy(selfPipCorner = event.corner)
+      }
       is AccessibilityModeSettingsEvents.ToggleAllowCameraToggle -> {
         SignalStore.accessibility.allowCameraToggle = event.enabled
         _state.value = _state.value.copy(allowCameraToggle = event.enabled)
@@ -94,6 +102,8 @@ class AccessibilityModeSettingsViewModel : ViewModel() {
     return AccessibilityModeSettingsState(
       enabled = SignalStore.accessibility.isEnabled,
       iconsAlwaysVisible = SignalStore.accessibility.iconsAlwaysVisible,
+      cameraBackOn = SignalStore.accessibility.cameraBackOn,
+      selfPipCorner = SignalStore.accessibility.selfPipCorner,
       allowCameraToggle = SignalStore.accessibility.allowCameraToggle,
       allowMicToggle = SignalStore.accessibility.allowMicToggle,
       allowCameraSwitch = SignalStore.accessibility.allowCameraSwitch,

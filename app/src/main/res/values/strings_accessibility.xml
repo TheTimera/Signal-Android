@@ -72,6 +72,9 @@
   <string name="Accessibility__camera_switch_button_label">Adds a button for switching between the front and rear camera.</string>
   <string name="Accessibility__hide_message_notifications">Hide message notifications</string>
   <string name="Accessibility__hide_message_notifications_label">Notifications about messages and missed calls are not shown while Accessibility mode is on. Incoming calls still ring.</string>
+  <string name="Accessibility__camera_back_on">Turn the camera back on by itself</string>
+  <string name="Accessibility__camera_back_on_label">When something other than its button switched the camera off — the screen locking, or a remote-maintenance session ending — it comes back on as soon as the call is back on the screen.</string>
+  <string name="Accessibility__position_of_your_own_picture">Position of your own picture</string>
   <string name="Accessibility__always_use_the_speaker">Always use the speaker</string>
   <string name="Accessibility__always_use_the_speaker_label">Every call is put on the speakerphone as soon as it connects, incoming calls included.</string>
   <string name="Accessibility__volume_at_the_start_of_a_call">Volume at the start of a call</string>

@@ -34,7 +34,7 @@ import org.signal.core.ui.compose.Scaffolds
 import org.signal.core.ui.compose.SignalIcons
 import org.signal.core.ui.compose.horizontalGutters
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.keyvalue.AccessibilityTapCorner
+import org.thoughtcrime.securesms.keyvalue.AccessibilityCorner
 import org.thoughtcrime.securesms.keyvalue.AccessibilityValues
 
 /**
@@ -67,10 +67,10 @@ private fun cornerLabels(): Array<String> = arrayOf(
   stringResource(R.string.Accessibility__bottom_right_corner)
 )
 private val CORNER_VALUES = arrayOf(
-  AccessibilityTapCorner.TOP_LEFT.name,
-  AccessibilityTapCorner.TOP_RIGHT.name,
-  AccessibilityTapCorner.BOTTOM_LEFT.name,
-  AccessibilityTapCorner.BOTTOM_RIGHT.name
+  AccessibilityCorner.TOP_LEFT.name,
+  AccessibilityCorner.TOP_RIGHT.name,
+  AccessibilityCorner.BOTTOM_LEFT.name,
+  AccessibilityCorner.BOTTOM_RIGHT.name
 )
 
 private val TAP_COUNT_VALUES = arrayOf("3", "4", "5", "6", "7", "8", "9", "10")
@@ -169,7 +169,7 @@ private fun AccessibilityExitSettingsContent(
           values = CORNER_VALUES,
           selectedValue = state.tapCorner.name,
           enabled = state.tapMethodActive,
-          onSelected = { onEvent(AccessibilityExitSettingsEvents.SetTapCorner(AccessibilityTapCorner.valueOf(it))) }
+          onSelected = { onEvent(AccessibilityExitSettingsEvents.SetTapCorner(AccessibilityCorner.valueOf(it))) }
         )
       }
 
@@ -217,16 +217,16 @@ private fun AccessibilityExitSettingsContent(
  */
 @Composable
 private fun TapTargetHint(
-  corner: AccessibilityTapCorner,
+  corner: AccessibilityCorner,
   tapCount: Int,
   tapWindowMillis: Int,
   modifier: Modifier = Modifier
 ) {
   val alignment = when (corner) {
-    AccessibilityTapCorner.TOP_LEFT -> Alignment.TopStart
-    AccessibilityTapCorner.TOP_RIGHT -> Alignment.TopEnd
-    AccessibilityTapCorner.BOTTOM_LEFT -> Alignment.BottomStart
-    AccessibilityTapCorner.BOTTOM_RIGHT -> Alignment.BottomEnd
+    AccessibilityCorner.TOP_LEFT -> Alignment.TopStart
+    AccessibilityCorner.TOP_RIGHT -> Alignment.TopEnd
+    AccessibilityCorner.BOTTOM_LEFT -> Alignment.BottomStart
+    AccessibilityCorner.BOTTOM_RIGHT -> Alignment.BottomEnd
   }
 
   val seconds = tapWindowMillis / 1000f

@@ -86,6 +86,7 @@ fun PictureInPicture(
   state: PictureInPictureState,
   modifier: Modifier = Modifier,
   isFocused: Boolean = false,
+  isDragEnabled: Boolean = true,
   content: @Composable BoxScope.() -> Unit
 ) {
   BoxWithConstraints(
@@ -207,7 +208,7 @@ fun PictureInPicture(
           offsetAnimatable.value
         }
         .draggable2D(
-          enabled = !offsetAnimatable.isRunning && !isFocused,
+          enabled = isDragEnabled && !offsetAnimatable.isRunning && !isFocused,
           state = rememberDraggable2DState { offset ->
             coroutineScope.launch {
               offsetAnimatable.snapTo(

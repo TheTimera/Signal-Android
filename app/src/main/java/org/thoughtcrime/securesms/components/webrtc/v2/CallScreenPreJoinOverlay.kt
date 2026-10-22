@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -71,6 +72,7 @@ fun CallScreenPreJoinOverlay(
   localParticipant: CallParticipant,
   isMoreThanOneCameraAvailable: Boolean,
   isLocalVideoEnabled: Boolean,
+  audioIndicatorOnEnd: Boolean = false,
   bottomSheetPadding: Dp = 0.dp,
   modifier: Modifier = Modifier,
   onNavigationClick: () -> Unit = {},
@@ -139,7 +141,13 @@ fun CallScreenPreJoinOverlay(
               horizontalArrangement = Arrangement.SpaceBetween,
               verticalAlignment = Alignment.Bottom
             ) {
-              if (showAudioIndicator) {
+              if (audioIndicatorOnEnd) {
+                // Accessibility Mode keeps the indicator opposite the self view's corner. The empty
+                // spacer takes the start slot, so SpaceBetween pushes the indicator to the end.
+                Spacer(modifier = Modifier)
+              }
+
+              if (showAudioIndicator && !audioIndicatorOnEnd) {
                 ParticipantAudioIndicator(
                   participant = localParticipant,
                   selfPipMode = SelfPipMode.OVERLAY_SELF_PIP
@@ -148,6 +156,13 @@ fun CallScreenPreJoinOverlay(
 
               if (showCameraToggle) {
                 CallCameraDirectionToggle(onClick = onCameraToggleClick)
+              }
+
+              if (showAudioIndicator && audioIndicatorOnEnd) {
+                ParticipantAudioIndicator(
+                  participant = localParticipant,
+                  selfPipMode = SelfPipMode.OVERLAY_SELF_PIP
+                )
               }
             }
           }
@@ -359,6 +374,12 @@ internal fun CallCameraDirectionToggle(
   }
 }
 
+/**
+ * Height of [CallScreenTopAppBar] while Accessibility Mode is on, below the status bar. Shared so
+ * the call screen can keep the self view's top corners clear of the bar.
+ */
+internal val SimplifiedTopBarHeight = 80.dp
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CallScreenTopAppBar(
@@ -381,7 +402,7 @@ fun CallScreenTopAppBar(
     // The 56.dp back button of Accessibility Mode does not fit a 64.dp bar with an even gap on
     // every side: 24.dp status bar plus 12 plus 56 is already 92. The bar grows instead of the
     // button shrinking -- it is the touch target the mode is there for.
-    expandedHeight = if (SignalStore.accessibility.simplifiesCallScreen) 80.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
+    expandedHeight = if (SignalStore.accessibility.simplifiesCallScreen) SimplifiedTopBarHeight else TopAppBarDefaults.TopAppBarExpandedHeight,
     colors = TopAppBarDefaults.topAppBarColors().copy(
       containerColor = Color.Transparent
     ),
