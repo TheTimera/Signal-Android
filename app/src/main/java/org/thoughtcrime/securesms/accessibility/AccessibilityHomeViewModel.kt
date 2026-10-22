@@ -103,36 +103,36 @@ class AccessibilityHomeViewModel : ViewModel() {
    */
   @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
   fun onCallEvent(event: WebRtcViewModel) {
-    when (event.state) {
-      WebRtcViewModel.State.CALL_CONNECTED -> {
+    when {
+      event.state == WebRtcViewModel.State.CALL_CONNECTED -> {
         if (connectedAtMillis == -1L) {
           connectedAtMillis = if (event.callConnectedTime > 0) event.callConnectedTime else System.currentTimeMillis()
         }
       }
 
-      WebRtcViewModel.State.IDLE,
-      WebRtcViewModel.State.CALL_DISCONNECTED,
-      WebRtcViewModel.State.CALL_DISCONNECTED_GLARE,
-      WebRtcViewModel.State.CALL_ACCEPTED_ELSEWHERE,
-      WebRtcViewModel.State.CALL_DECLINED_ELSEWHERE -> {
-        if (connectedAtMillis != -1L) {
-          val now = System.currentTimeMillis()
-          _state.update {
-            it.copy(
-              endedCall = AccessibilityEndedCall(
-                durationMillis = now - connectedAtMillis,
-                endedAtMillis = now
-              )
+      // The same call, still running: the call screen says "Reconnecting" and keeps counting.
+      event.state == WebRtcViewModel.State.CALL_RECONNECTING -> Unit
+
+      // Every other state ends the call, rather than a list of the orderly endings. That list named
+      // five of them and missed the disorderly ones -- a network failure above all, which also
+      // drops the sticky event, so nothing arrives afterwards either. A missed ending does not
+      // merely skip one notice: connectedAtMillis stays set, and the NEXT call is then measured
+      // from the previous call's start, which is how a three second call came to show minutes.
+      connectedAtMillis != -1L -> {
+        val now = System.currentTimeMillis()
+        _state.update {
+          it.copy(
+            endedCall = AccessibilityEndedCall(
+              durationMillis = now - connectedAtMillis,
+              endedAtMillis = now
             )
-          }
-          connectedAtMillis = -1L
-
-          // The other side may have become a contact, or their name may have changed while talking.
-          load()
+          )
         }
-      }
+        connectedAtMillis = -1L
 
-      else -> Unit
+        // The other side may have become a contact, or their name may have changed while talking.
+        load()
+      }
     }
   }
 }
