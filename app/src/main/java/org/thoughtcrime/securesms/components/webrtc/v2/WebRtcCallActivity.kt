@@ -1189,6 +1189,14 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
   private fun handleServerFailure() {
     EventBus.default.removeStickyEvent<WebRtcViewModel>()
     callScreen.setStatus(getString(R.string.RedPhone_network_failed))
+
+    // Signal expects the user to leave this screen with the back arrow -- which Accessibility Mode
+    // removed. Without this, the dead call screen strands them: the sticky event is gone, so no
+    // further state change arrives, and the hangup button ends in the idle processor. Back to the
+    // mode's home screen instead, whose contact tile is the retry.
+    if (SignalStore.accessibility.simplifiesCallScreen) {
+      delayedFinish()
+    }
   }
 
   private fun handleNoSuchUser(event: WebRtcViewModel) {
