@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -53,6 +54,7 @@ fun CallScreenJoiningOverlay(
   isLocalVideoEnabled: Boolean,
   isMoreThanOneCameraAvailable: Boolean,
   isWaitingToBeLetIn: Boolean,
+  audioIndicatorOnEnd: Boolean = false,
   bottomSheetPadding: Dp = 0.dp,
   modifier: Modifier = Modifier,
   onNavigationClick: () -> Unit = {},
@@ -117,7 +119,13 @@ fun CallScreenJoiningOverlay(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom
           ) {
-            if (showAudioIndicator) {
+            if (audioIndicatorOnEnd) {
+              // Accessibility Mode keeps the indicator opposite the self view's corner. The empty
+              // spacer takes the start slot, so SpaceBetween pushes the indicator to the end.
+              Spacer(modifier = Modifier)
+            }
+
+            if (showAudioIndicator && !audioIndicatorOnEnd) {
               ParticipantAudioIndicator(
                 participant = localParticipant,
                 selfPipMode = SelfPipMode.OVERLAY_SELF_PIP
@@ -126,6 +134,13 @@ fun CallScreenJoiningOverlay(
 
             if (showCameraToggle) {
               CallCameraDirectionToggle(onClick = onCameraToggleClick)
+            }
+
+            if (showAudioIndicator && audioIndicatorOnEnd) {
+              ParticipantAudioIndicator(
+                participant = localParticipant,
+                selfPipMode = SelfPipMode.OVERLAY_SELF_PIP
+              )
             }
           }
         }

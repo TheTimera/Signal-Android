@@ -60,6 +60,8 @@ private class BarDimensions {
  * @param callLinkBarSlot Slot for the call-link bar.
  * @param callOverflowSlot Overflow participants strip.
  * @param audioIndicatorSlot Participant audio indicator content.
+ * @param audioIndicatorOnEnd Places the audio indicator on the right instead of Signal's bottom
+ *   left, for when the self view is pinned to the bottom left and would sit on top of it.
  * @param bottomInset Bottom inset used to keep content clear of anchored UI.
  * @param pipBottomInset How far the pip must lift beyond the system bars, which it clears itself.
  * @param isLocalVideoLandscape Whether the local video is landscape, and so whether the pip is rotated.
@@ -79,6 +81,7 @@ fun CallElementsLayout(
   callOverflowSlot: @Composable () -> Unit,
   audioIndicatorSlot: @Composable () -> Unit,
   bottomInset: Dp,
+  audioIndicatorOnEnd: Boolean = false,
   pipBottomInset: Dp = bottomInset,
   bottomSheetWidth: Dp,
   isLocalVideoLandscape: Boolean = false,
@@ -132,6 +135,7 @@ fun CallElementsLayout(
           reactionsSlot = reactionsSlot,
           callOverflowSlot = callOverflowSlot,
           audioIndicatorSlot = audioIndicatorSlot,
+          audioIndicatorOnEnd = audioIndicatorOnEnd,
           onMeasured = { barsHeight, barsWidth ->
             barDimensions.heightPx = barsHeight
             barDimensions.widthPx = barsWidth
@@ -183,6 +187,7 @@ private fun BlurrableContentLayer(
   reactionsSlot: @Composable () -> Unit,
   callOverflowSlot: @Composable () -> Unit,
   audioIndicatorSlot: @Composable () -> Unit,
+  audioIndicatorOnEnd: Boolean,
   onMeasured: (barsHeight: Int, barsWidth: Int) -> Unit
 ) {
   BlurContainer(
@@ -264,7 +269,11 @@ private fun BlurrableContentLayer(
           } else {
             looseConstraints.maxHeight - bottomInsetPx - barsHeightPx - it.height
           }
-          it.place(0, y)
+          // The indicator is symmetric (a circle with even padding), so mirroring it is a plain
+          // x flip; the gutter it has to fit into is the same width on both sides. Unlike the left
+          // edge, the right one can carry the navigation bar in landscape.
+          val x = if (audioIndicatorOnEnd) looseConstraints.maxWidth - navigationBarEndPx - it.width else 0
+          it.place(x, y)
         }
       }
     }

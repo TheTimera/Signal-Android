@@ -109,6 +109,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     private const val CUSTOM_REACTION_BOTTOM_SHEET_TAG = "CallReaction"
     private const val SAVED_STATE_PIP_ASPECT_RATIO = "pip_aspect_ratio"
     private const val SAVED_STATE_LOCAL_PARTICIPANT_LANDSCAPE = "local_participant_landscape"
+    private const val SAVED_STATE_ENABLE_VIDEO_IF_AVAILABLE = "enable_video_if_available"
 
     private val BACKGROUND_RESTRICTION_WARNING_STATES = setOf(
       WebRtcViewModel.State.CALL_PRE_JOIN,
@@ -225,6 +226,9 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
       processIntent(callIntent)
     } else {
       Log.d(TAG, "Activity likely rotated, not processing intent")
+      // Carries the camera-restore decision from onStop across a recreation. A remote-maintenance
+      // session can keep this activity stopped long enough for the system to reclaim it.
+      enableVideoIfAvailable = savedInstanceState.getBoolean(SAVED_STATE_ENABLE_VIDEO_IF_AVAILABLE, false)
     }
 
     registerSystemPipChangeListeners()
@@ -273,6 +277,8 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
       outState.putFloat(SAVED_STATE_PIP_ASPECT_RATIO, lastPipAspectRatio)
     }
     outState.putBoolean(SAVED_STATE_LOCAL_PARTICIPANT_LANDSCAPE, lastLocalParticipantLandscape)
+    // On API 28+ this runs after onStop, so a flag set there for Accessibility Mode is captured too.
+    outState.putBoolean(SAVED_STATE_ENABLE_VIDEO_IF_AVAILABLE, enableVideoIfAvailable)
   }
 
   override fun onStart() {
@@ -374,6 +380,22 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     }
 
     if (!isChangingConfigurations && !isInMultiWindowModeCompat() && !viewModel.isLocalScreenSharing.value) {
+      // Accessibility Mode brings the camera back when the call returns to the foreground: the next
+      // sticky WebRtcViewModel event after onResume consumes this flag, the same way a call answered
+      // with video does. Without it the camera this line switches off stays off, the mode hides the
+      // camera button by default, and the person in front of the device cannot know why their
+      // picture went dark -- the screen locking or a remote-maintenance session ending lands here.
+      // Not in system pip: there the event bus stays registered and would re-enable the camera
+      // while the screen is off.
+      val state = viewModel.callParticipantsStateSnapshot
+      if (SignalStore.accessibility.resumesCameraAfterInterruption &&
+        !isInPipMode() &&
+        state.callState.inOngoingCall &&
+        state.localParticipant.isVideoEnabled
+      ) {
+        enableVideoIfAvailable = true
+      }
+
       AppDependencies.signalCallManager.setEnableVideo(false)
     }
 

@@ -56,7 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import org.signal.core.util.CharacterIterable
 import org.thoughtcrime.securesms.conversation.colors.AvatarColorPair
-import org.thoughtcrime.securesms.keyvalue.AccessibilityTapCorner
+import org.thoughtcrime.securesms.keyvalue.AccessibilityCorner
 import org.thoughtcrime.securesms.recipients.RecipientId
 
 /** Upper bound for a contact tile. With more contacts the squares shrink to fit, never overflow. */
@@ -88,7 +88,7 @@ private val EXIT_TARGET_SIZE = 84.dp
 fun AccessibilityHomeScreen(
   state: AccessibilityHomeState,
   pinExitEnabled: Boolean,
-  exitCorner: AccessibilityTapCorner,
+  exitCorner: AccessibilityCorner,
   exitTapCount: Int,
   exitTapWindowMillis: Int,
   onCallClick: (RecipientId) -> Unit,
@@ -198,7 +198,7 @@ private fun EndedCallNotice(
 private fun ContactPicker(
   state: AccessibilityHomeState,
   pinExitEnabled: Boolean,
-  exitCorner: AccessibilityTapCorner,
+  exitCorner: AccessibilityCorner,
   exitTapCount: Int,
   exitTapWindowMillis: Int,
   onContactSelected: (AccessibilityContact) -> Unit,
@@ -299,10 +299,10 @@ private fun ContactPicker(
         modifier = Modifier
           .align(
             when (exitCorner) {
-              AccessibilityTapCorner.TOP_LEFT -> Alignment.TopStart
-              AccessibilityTapCorner.TOP_RIGHT -> Alignment.TopEnd
-              AccessibilityTapCorner.BOTTOM_LEFT -> Alignment.BottomStart
-              AccessibilityTapCorner.BOTTOM_RIGHT -> Alignment.BottomEnd
+              AccessibilityCorner.TOP_LEFT -> Alignment.TopStart
+              AccessibilityCorner.TOP_RIGHT -> Alignment.TopEnd
+              AccessibilityCorner.BOTTOM_LEFT -> Alignment.BottomStart
+              AccessibilityCorner.BOTTOM_RIGHT -> Alignment.BottomEnd
             }
           )
           // Inside the system bars, not under them. Measured on 4.10.2026: the bottom corners were
