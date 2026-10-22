@@ -6,11 +6,14 @@
 package org.thoughtcrime.securesms.components.settings.app.accessibility
 
 import androidx.compose.runtime.Immutable
+import org.thoughtcrime.securesms.keyvalue.AccessibilityCorner
 
 @Immutable
 data class AccessibilityModeSettingsState(
   val enabled: Boolean = false,
   val iconsAlwaysVisible: Boolean = true,
+  val cameraBackOn: Boolean = true,
+  val selfPipCorner: AccessibilityCorner = AccessibilityCorner.BOTTOM_RIGHT,
   val allowCameraToggle: Boolean = false,
   val allowMicToggle: Boolean = false,
   val allowCameraSwitch: Boolean = false,

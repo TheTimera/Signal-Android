@@ -87,6 +87,7 @@ import org.thoughtcrime.securesms.events.CallParticipantId
 import org.thoughtcrime.securesms.events.GroupCallRaiseHandEvent
 import org.thoughtcrime.securesms.events.GroupCallReactionEvent
 import org.thoughtcrime.securesms.events.WebRtcViewModel
+import org.thoughtcrime.securesms.keyvalue.AccessibilityCorner
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.ringrtc.CameraState
@@ -220,6 +221,18 @@ fun CallScreen(
 
     val simplified = SignalStore.accessibility.simplifiesCallScreen
 
+    // The caregiver's corner for the self view. Everything that floats at a screen edge keeps to
+    // the opposite side of it -- the audio indicator at the bottom and the volume column in the
+    // middle -- and does so in the lobby and joining overlays too, where there is no self view
+    // yet: the elements must already sit where the connected call will want them, or they jump
+    // sides the moment the call is answered.
+    val selfPipCorner = remember(simplified) {
+      if (simplified) SignalStore.accessibility.selfPipCorner.toPipCorner() else PictureInPictureState.Corner.BOTTOM_RIGHT
+    }
+    val selfPipOnLeft = selfPipCorner == PictureInPictureState.Corner.TOP_LEFT || selfPipCorner == PictureInPictureState.Corner.BOTTOM_LEFT
+    val audioIndicatorOnEnd = simplified && selfPipOnLeft
+    val volumeControlsOnStart = simplified && !selfPipOnLeft
+
     BottomSheetScaffold(
       scaffoldState = callScreenController.scaffoldState,
       sheetDragHandle = null,
@@ -351,6 +364,7 @@ fun CallScreen(
             onCameraToggleClick = callScreenControlsListener::onCameraDirectionChanged,
             isLocalVideoEnabled = localParticipant.isVideoEnabled,
             isMoreThanOneCameraAvailable = localParticipant.isMoreThanOneCameraAvailable,
+            audioIndicatorOnEnd = audioIndicatorOnEnd,
             bottomSheetPadding = padding
           )
         } else {
@@ -361,6 +375,7 @@ fun CallScreen(
             isLocalVideoEnabled = localParticipant.isVideoEnabled,
             isMoreThanOneCameraAvailable = localParticipant.isMoreThanOneCameraAvailable,
             isWaitingToBeLetIn = callScreenState.isWaitingToBeLetIn,
+            audioIndicatorOnEnd = audioIndicatorOnEnd,
             bottomSheetPadding = padding,
             onNavigationClick = onNavigationClick,
             onCallInfoClick = onCallInfoClick,
@@ -436,6 +451,9 @@ fun CallScreen(
               onFocusLocalParticipantClick = onLocalPictureInPictureFocusClicked,
               isVideoLandscape = isLocalVideoLandscape,
               margin = pipMargin,
+              initialCorner = selfPipCorner,
+              isDragEnabled = !simplified,
+              topInset = if (simplified) SimplifiedTopBarHeight else 0.dp,
               modifier = Modifier.fillMaxSize()
             )
           },
@@ -494,6 +512,7 @@ fun CallScreen(
             }
           },
           bottomInset = bottomInset,
+          audioIndicatorOnEnd = audioIndicatorOnEnd,
           pipBottomInset = pipBottomInset,
           bottomSheetWidth = CallScreenMetrics.currentSheetMaxWidth,
           isLocalVideoLandscape = isLocalVideoLandscape,
@@ -515,6 +534,11 @@ fun CallScreen(
             // No way back out of a running call except hanging up: the arrow here would only put
             // the call in the background, which in this mode leaves no way to return to it.
             showNavigationIcon = !simplified,
+            // The mode's self view can sit in a top corner, just below the bar. The full 240.dp
+            // gradient would darken it noticeably, so the scrim ends shortly after the bar does
+            // (status bar plus bar height plus a little fade room). The bar's own text keeps its
+            // shadow either way.
+            scrimHeight = if (simplified) SimplifiedTopBarHeight + 48.dp else 240.dp,
             modifier = Modifier.padding(bottom = padding)
           )
         }
@@ -541,13 +565,15 @@ fun CallScreen(
             scaffoldState.bottomSheetState.targetValue != SheetValue.Hidden,
           enter = fadeIn(),
           exit = fadeOut(),
-          modifier = Modifier.align(Alignment.CenterEnd)
+          // Opposite side of the self view, which would otherwise sit on top of the column when
+          // pinned to a right corner -- and the column holds this side in the lobby already.
+          modifier = Modifier.align(if (volumeControlsOnStart) Alignment.CenterStart else Alignment.CenterEnd)
         ) {
           CallVolumeControls(
             showVolume = callControlsState.displayEndCallButton,
             modifier = Modifier
               .windowInsetsPadding(WindowInsets.navigationBarsCompat)
-              .padding(end = 16.dp)
+              .padding(start = if (volumeControlsOnStart) 16.dp else 0.dp, end = if (volumeControlsOnStart) 0.dp else 16.dp)
           )
         }
       }
@@ -875,5 +901,18 @@ private fun CallScreenPreview() {
       ),
       callParticipantUpdatePopupController = remember { CallParticipantUpdatePopupController() }
     )
+  }
+}
+
+/**
+ * The two corner enums stay separate on purpose: [AccessibilityCorner] is what the key-value store
+ * persists, [PictureInPictureState.Corner] is what the pip composable animates between.
+ */
+private fun AccessibilityCorner.toPipCorner(): PictureInPictureState.Corner {
+  return when (this) {
+    AccessibilityCorner.TOP_LEFT -> PictureInPictureState.Corner.TOP_LEFT
+    AccessibilityCorner.TOP_RIGHT -> PictureInPictureState.Corner.TOP_RIGHT
+    AccessibilityCorner.BOTTOM_LEFT -> PictureInPictureState.Corner.BOTTOM_LEFT
+    AccessibilityCorner.BOTTOM_RIGHT -> PictureInPictureState.Corner.BOTTOM_RIGHT
   }
 }

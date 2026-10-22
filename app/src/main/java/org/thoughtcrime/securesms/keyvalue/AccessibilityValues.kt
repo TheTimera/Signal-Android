@@ -8,9 +8,10 @@ package org.thoughtcrime.securesms.keyvalue
 import org.signal.core.util.LongSerializer
 
 /**
- * Where on screen the exit taps have to land when the tap method is used to leave Accessibility Mode.
+ * A corner of the screen. Used for where the exit taps have to land when the tap method is used to
+ * leave Accessibility Mode, and for where the self view sits during a call.
  */
-enum class AccessibilityTapCorner(private val code: Long) {
+enum class AccessibilityCorner(private val code: Long) {
   TOP_LEFT(0),
   TOP_RIGHT(1),
   BOTTOM_LEFT(2),
@@ -20,16 +21,17 @@ enum class AccessibilityTapCorner(private val code: Long) {
     return code
   }
 
-  companion object Serializer : LongSerializer<AccessibilityTapCorner> {
-    override fun serialize(data: AccessibilityTapCorner): Long {
+  companion object Serializer : LongSerializer<AccessibilityCorner> {
+    override fun serialize(data: AccessibilityCorner): Long {
       return data.serialize()
     }
 
     /**
      * Falls back rather than throwing: a corrupted preference should not be able to crash a device
-     * whose user cannot leave Accessibility Mode without it.
+     * whose user cannot leave Accessibility Mode without it. For the self view the fallback corner
+     * is merely cosmetic, so the two uses share it.
      */
-    override fun deserialize(data: Long): AccessibilityTapCorner {
+    override fun deserialize(data: Long): AccessibilityCorner {
       return entries.firstOrNull { it.code == data } ?: TOP_RIGHT
     }
   }
@@ -61,6 +63,8 @@ class AccessibilityValues(store: KeyValueStore) : SignalStoreValues(store) {
     const val ALLOW_SCREEN_SHARE = "accessibility.allow_screen_share"
     const val ALLOW_ANSWER_WITHOUT_VIDEO = "accessibility.allow_answer_without_video"
     const val SPEAKER_ALWAYS_ON = "accessibility.speaker_always_on"
+    const val CAMERA_BACK_ON = "accessibility.camera_back_on"
+    const val SELF_PIP_CORNER = "accessibility.self_pip_corner"
     const val HIDE_MESSAGE_NOTIFICATIONS = "accessibility.hide_message_notifications"
     const val CALL_START_VOLUME_PERCENT = "accessibility.call_start_volume_percent"
     const val EXIT_WITH_PIN = "accessibility.exit_with_pin"
@@ -140,6 +144,22 @@ class AccessibilityValues(store: KeyValueStore) : SignalStoreValues(store) {
   var speakerAlwaysOn: Boolean by booleanValue(SPEAKER_ALWAYS_ON, true)
 
   /**
+   * Whether the camera switches itself back on when the call screen returns to the foreground after
+   * something other than the user turned it off -- the screen locking, or a remote-maintenance
+   * session (AirDroid and friends) ending. On by default: the camera button is hidden in this mode
+   * unless [allowCameraToggle] was ticked, so a camera that went dark this way would otherwise stay
+   * dark for the rest of the call, and the person in front of the device cannot know why.
+   */
+  var cameraBackOn: Boolean by booleanValue(CAMERA_BACK_ON, true)
+
+  /**
+   * Which corner of the call screen the self view starts in. Signal's own default is the bottom
+   * right. While the mode is on the self view also stays in this corner -- dragging it is disabled,
+   * because an accidental drag would move it somewhere the person cannot move it back from.
+   */
+  var selfPipCorner: AccessibilityCorner by enumValue(SELF_PIP_CORNER, AccessibilityCorner.BOTTOM_RIGHT, AccessibilityCorner.Serializer)
+
+  /**
    * Whether message notifications are withheld while the mode is on. Default on, and the one
    * switch here whose off position reopens a hole rather than merely adding a button: a message
    * notification is a door into the full app that goes around the PIN or tap pattern.
@@ -203,6 +223,13 @@ class AccessibilityValues(store: KeyValueStore) : SignalStoreValues(store) {
     get() = isEnabled && speakerAlwaysOn
 
   /**
+   * Whether [org.thoughtcrime.securesms.components.webrtc.v2.WebRtcCallActivity] should bring the
+   * camera back when it returns to the foreground mid-call after its onStop switched it off.
+   */
+  val resumesCameraAfterInterruption: Boolean
+    get() = isEnabled && cameraBackOn
+
+  /**
    * Whether [org.thoughtcrime.securesms.notifications.v2.DefaultMessageNotifier] should post
    * nothing. Calls do not pass through that notifier, so this never silences a ringing phone.
    */
@@ -234,7 +261,7 @@ class AccessibilityValues(store: KeyValueStore) : SignalStoreValues(store) {
 
   var tapWindowMillis: Int by integerValue(TAP_WINDOW_MILLIS, 2000)
 
-  var tapCorner: AccessibilityTapCorner by enumValue(TAP_CORNER, AccessibilityTapCorner.TOP_RIGHT, AccessibilityTapCorner.Serializer)
+  var tapCorner: AccessibilityCorner by enumValue(TAP_CORNER, AccessibilityCorner.TOP_RIGHT, AccessibilityCorner.Serializer)
 
   /**
    * What the gesture is actually measured against. The settings screen also corrects an impossible

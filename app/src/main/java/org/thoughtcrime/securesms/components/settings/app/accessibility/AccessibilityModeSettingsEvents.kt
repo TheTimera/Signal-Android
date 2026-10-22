@@ -5,8 +5,12 @@
 
 package org.thoughtcrime.securesms.components.settings.app.accessibility
 
+import org.thoughtcrime.securesms.keyvalue.AccessibilityCorner
+
 sealed interface AccessibilityModeSettingsEvents {
   data class ToggleIconsAlwaysVisible(val enabled: Boolean) : AccessibilityModeSettingsEvents
+  data class ToggleCameraBackOn(val enabled: Boolean) : AccessibilityModeSettingsEvents
+  data class SetSelfPipCorner(val corner: AccessibilityCorner) : AccessibilityModeSettingsEvents
   data class ToggleAllowCameraToggle(val enabled: Boolean) : AccessibilityModeSettingsEvents
   data class ToggleAllowMicToggle(val enabled: Boolean) : AccessibilityModeSettingsEvents
   data class ToggleAllowCameraSwitch(val enabled: Boolean) : AccessibilityModeSettingsEvents

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.thoughtcrime.securesms.recipients.Recipient
 
@@ -25,11 +26,12 @@ fun CallScreenTopBar(
   modifier: Modifier = Modifier,
   onNavigationClick: () -> Unit = {},
   onCallInfoClick: () -> Unit = {},
-  showNavigationIcon: Boolean = true
+  showNavigationIcon: Boolean = true,
+  scrimHeight: Dp = 240.dp
 ) {
   Box(
     modifier = modifier
-      .height(240.dp)
+      .height(scrimHeight)
       .background(
         brush = Brush.verticalGradient(
           0.0f to Color(0f, 0f, 0f, 0.7f),

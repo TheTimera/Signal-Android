@@ -26,6 +26,7 @@ import org.signal.core.ui.compose.Scaffolds
 import org.signal.core.ui.compose.SignalIcons
 import org.signal.core.ui.compose.horizontalGutters
 import org.thoughtcrime.securesms.R
+import org.thoughtcrime.securesms.keyvalue.AccessibilityCorner
 import org.thoughtcrime.securesms.lock.v2.CreateSvrPinActivity
 import org.thoughtcrime.securesms.util.navigation.safeNavigate
 
@@ -41,6 +42,22 @@ private val VOLUME_VALUES = (10..100 step 10).map { it.toString() }.toTypedArray
 private fun volumeLabels(): Array<String> = VOLUME_VALUES.map {
   stringResource(R.string.Accessibility__percent, it.toInt())
 }.toTypedArray()
+
+// Same strings and order as the exit screen's corner list, so the two lists cannot drift apart in
+// wording. The order has to match CORNER_VALUES.
+@Composable
+private fun cornerLabels(): Array<String> = arrayOf(
+  stringResource(R.string.Accessibility__top_left_corner),
+  stringResource(R.string.Accessibility__top_right_corner),
+  stringResource(R.string.Accessibility__bottom_left_corner),
+  stringResource(R.string.Accessibility__bottom_right_corner)
+)
+private val CORNER_VALUES = arrayOf(
+  AccessibilityCorner.TOP_LEFT.name,
+  AccessibilityCorner.TOP_RIGHT.name,
+  AccessibilityCorner.BOTTOM_LEFT.name,
+  AccessibilityCorner.BOTTOM_RIGHT.name
+)
 
 /**
  * Caregiver-facing configuration for Accessibility Mode.
@@ -183,6 +200,25 @@ private fun AccessibilityModeSettingsContent(
           text = stringResource(R.string.Accessibility__camera_switch_button),
           label = stringResource(R.string.Accessibility__camera_switch_button_label),
           onCheckChanged = { onEvent(AccessibilityModeSettingsEvents.ToggleAllowCameraSwitch(it)) }
+        )
+      }
+
+      item {
+        Rows.ToggleRow(
+          checked = state.cameraBackOn,
+          text = stringResource(R.string.Accessibility__camera_back_on),
+          label = stringResource(R.string.Accessibility__camera_back_on_label),
+          onCheckChanged = { onEvent(AccessibilityModeSettingsEvents.ToggleCameraBackOn(it)) }
+        )
+      }
+
+      item {
+        Rows.RadioListRow(
+          text = stringResource(R.string.Accessibility__position_of_your_own_picture),
+          labels = cornerLabels(),
+          values = CORNER_VALUES,
+          selectedValue = state.selfPipCorner.name,
+          onSelected = { onEvent(AccessibilityModeSettingsEvents.SetSelfPipCorner(AccessibilityCorner.valueOf(it))) }
         )
       }
 

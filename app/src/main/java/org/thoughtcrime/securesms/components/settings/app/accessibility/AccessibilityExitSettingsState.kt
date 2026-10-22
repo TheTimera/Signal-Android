@@ -6,13 +6,13 @@
 package org.thoughtcrime.securesms.components.settings.app.accessibility
 
 import androidx.compose.runtime.Immutable
-import org.thoughtcrime.securesms.keyvalue.AccessibilityTapCorner
+import org.thoughtcrime.securesms.keyvalue.AccessibilityCorner
 
 @Immutable
 data class AccessibilityExitSettingsState(
   val exitWithPin: Boolean = true,
   val hasPin: Boolean = false,
-  val tapCorner: AccessibilityTapCorner = AccessibilityTapCorner.TOP_RIGHT,
+  val tapCorner: AccessibilityCorner = AccessibilityCorner.TOP_RIGHT,
   val tapCount: Int = 7,
   val tapWindowMillis: Int = 2000
 ) {

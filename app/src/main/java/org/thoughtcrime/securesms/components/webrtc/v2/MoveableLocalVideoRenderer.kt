@@ -73,6 +73,9 @@ fun MoveableLocalVideoRenderer(
   onFocusLocalParticipantClick: () -> Unit,
   isVideoLandscape: Boolean = rememberIsLocalVideoLandscape(localParticipant),
   margin: Dp = PipMargin,
+  initialCorner: PictureInPictureState.Corner = PictureInPictureState.Corner.BOTTOM_RIGHT,
+  isDragEnabled: Boolean = true,
+  topInset: Dp = 0.dp,
   modifier: Modifier = Modifier
 ) {
   val size = rememberSelfPipSize(localRenderState)
@@ -92,6 +95,7 @@ fun MoveableLocalVideoRenderer(
       .then(modifier)
       .windowInsetsPadding(WindowInsets.systemBarsIgnoringVisibility)
       .displayCutoutPadding()
+      .padding(top = topInset)
   ) {
     val focusedSize = remember(maxWidth, maxHeight, isVideoLandscape, margin) {
       val desiredWidth = maxWidth - margin * 2
@@ -115,7 +119,7 @@ fun MoveableLocalVideoRenderer(
 
     val targetSize = if (isFocused) focusedSize else lastVisibleSize.rotateForVideoOrientation(isVideoLandscape)
 
-    val state = remember { PictureInPictureState(initialContentSize = targetSize) }
+    val state = remember { PictureInPictureState(initialContentSize = targetSize, initialCorner = initialCorner) }
     state.animateTo(targetSize)
 
     val selfPipMode = when (localRenderState) {
@@ -137,6 +141,7 @@ fun MoveableLocalVideoRenderer(
       PictureInPicture(
         state = state,
         isFocused = isFocused,
+        isDragEnabled = isDragEnabled,
         modifier = Modifier
           .padding(margin)
           .fillMaxSize()
