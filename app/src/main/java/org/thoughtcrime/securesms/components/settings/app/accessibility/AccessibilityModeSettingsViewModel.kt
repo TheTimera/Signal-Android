@@ -8,10 +8,10 @@ package org.thoughtcrime.securesms.components.settings.app.accessibility
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.notifications.NotificationCancellationHelper
-import org.thoughtcrime.securesms.util.RemoteConfig
 
 class AccessibilityModeSettingsViewModel : ViewModel() {
 
