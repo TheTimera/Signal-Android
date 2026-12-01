@@ -25,6 +25,7 @@ import org.thoughtcrime.securesms.avatar.picker.registerAvatarPickerScreens
 import org.thoughtcrime.securesms.badges.self.registerBadgeScreens
 import org.thoughtcrime.securesms.blocked.BlockedUsersActivity
 import org.thoughtcrime.securesms.components.enableSettingsEdgeToEdge
+import org.thoughtcrime.securesms.components.settings.app.accessibility.registerAccessibilityRoutes
 import org.thoughtcrime.securesms.components.settings.app.account.registerAccountRoutes
 import org.thoughtcrime.securesms.components.settings.app.appearance.registerAppearanceRoutes
 import org.thoughtcrime.securesms.components.settings.app.backups.registerBackupsRoutes
@@ -103,6 +104,7 @@ class AppSettingsNavigationActivity : PassphraseRequiredActivity(), GooglePayCom
               registerChatFoldersRoutes(router::onEvent)
               registerDonationsRoutes(router::onEvent)
               registerNotificationsRoutes(router::onEvent)
+              registerAccessibilityRoutes(router::onEvent)
               registerLabsRoutes(router::onEvent)
               registerAppUpdatesRoutes(router::onEvent)
               registerHelpRoutes(router::onEvent)
