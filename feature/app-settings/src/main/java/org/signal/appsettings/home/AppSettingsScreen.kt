@@ -278,7 +278,7 @@ fun AppSettingsScreen(
         item {
           Rows.TextRow(
             text = stringResource(R.string.Accessibility__accessibility_mode),
-            icon = SignalIcons.Video.painter,
+            icon = painterResource(R.drawable.accessibility_feather_24),
             onClick = { onEvent(AppSettingsEvent.AccessibilityModeClicked) },
             enabled = state.isRegisteredAndUpToDate,
             modifier = Modifier.selectionHighlight(selectedRoute is AppSettingsRoute.AccessibilityRoute)
