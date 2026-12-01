@@ -108,7 +108,7 @@ private fun tapWindowChoices(tapCount: Int): Pair<Array<String>, Array<String>> 
 }
 
 @Composable
-private fun AccessibilityExitSettingsContent(
+internal fun AccessibilityExitSettingsContent(
   state: AccessibilityExitSettingsState,
   onEvent: (AccessibilityExitSettingsEvents) -> Unit,
   onNavigationClick: () -> Unit
