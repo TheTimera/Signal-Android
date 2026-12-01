@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.accessibility
 
 import androidx.compose.runtime.Immutable
+import org.signal.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
-import org.thoughtcrime.securesms.recipients.RecipientId
 
 /**
  * One tile on the Accessibility Mode home screen. Only plain values are carried across, so the

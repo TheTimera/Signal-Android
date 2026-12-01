@@ -15,8 +15,8 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import org.signal.core.util.PinHashUtil
 import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.whispersystems.signalservice.api.kbs.PinHashUtil
 
 /** Signal enforces a minimum PIN length; below it there is nothing worth checking. */
 const val MIN_PIN_LENGTH = 4

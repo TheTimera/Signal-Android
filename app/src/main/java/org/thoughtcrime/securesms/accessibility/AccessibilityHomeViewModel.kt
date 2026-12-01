@@ -12,9 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.greenrobot.eventbus.EventBus
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
+import org.signal.core.util.eventbus.EventBus
+import org.signal.core.util.eventbus.ThreadMode
 import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.events.WebRtcViewModel
@@ -41,13 +40,20 @@ class AccessibilityHomeViewModel : ViewModel() {
    */
   private var connectedAtMillis = -1L
 
+  /**
+   * Held so it can be cancelled in [onCleared]. Signal replaced the annotation-driven EventBus with
+   * its own in 8.3x: a subscription is an object now, not a registered receiver, so letting go of it
+   * is the only way to stop receiving.
+   */
+  private val callEventSubscription: EventBus.Subscription
+
   init {
     load()
-    EventBus.getDefault().register(this)
+    callEventSubscription = EventBus.default.subscribeSticky<WebRtcViewModel>(ThreadMode.MAIN, ::onCallEvent)
   }
 
   override fun onCleared() {
-    EventBus.getDefault().unregister(this)
+    callEventSubscription.unsubscribe()
   }
 
   /**
@@ -98,11 +104,10 @@ class AccessibilityHomeViewModel : ViewModel() {
    * read to tell whether a call is running. Subscribing here rather than reading the call log keeps
    * the duration the one the call screen itself counted.
    *
-   * Sticky delivery means the last event arrives again on registration. That is harmless: without a
+   * Sticky delivery means the last event arrives again on subscription. That is harmless: without a
    * CALL_CONNECTED seen in this process [connectedAtMillis] stays -1, and no notice is raised.
    */
-  @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
-  fun onCallEvent(event: WebRtcViewModel) {
+  private fun onCallEvent(event: WebRtcViewModel) {
     when {
       event.state == WebRtcViewModel.State.CALL_CONNECTED -> {
         if (connectedAtMillis == -1L) {
