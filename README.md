@@ -13,7 +13,7 @@
 >
 > | | |
 > |---|---|
-> | Code | branch [`accessibility-mode`](../../tree/accessibility-mode), on top of Signal 8.30.2 |
+> | Code | branch [`accessibility-mode`](../../tree/accessibility-mode), on top of Signal 8.37.3 |
 > | Why it is built the way it is | [`ACCESSIBILITY_MODE.md`](../../blob/accessibility-mode/ACCESSIBILITY_MODE.md) on that branch |
 > | Built and tested against | Galaxy Tab S5e, Android 11, 1280×800 dp |
 > | Languages | English, German |
