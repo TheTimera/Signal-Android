@@ -38,7 +38,7 @@ class AccessibilityModeInfoFragment : ComposeFragment() {
 }
 
 @Composable
-private fun AccessibilityModeInfoContent(
+internal fun AccessibilityModeInfoContent(
   onNavigationClick: () -> Unit
 ) {
   val paragraphs = listOf(

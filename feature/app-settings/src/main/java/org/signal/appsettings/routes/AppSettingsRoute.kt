@@ -249,6 +249,14 @@ sealed interface AppSettingsRoute : Parcelable, DetailNavKey {
   sealed interface AccessibilityRoute : AppSettingsRoute {
     @Serializable
     data object AccessibilityMode : AccessibilityRoute
+
+    /** How the caregiver gets back out: Signal PIN or tap pattern. */
+    @Serializable
+    data object ExitSettings : AccessibilityRoute
+
+    /** The explanatory screen behind "Need more information?". */
+    @Serializable
+    data object Info : AccessibilityRoute
   }
 
   @Serializable
