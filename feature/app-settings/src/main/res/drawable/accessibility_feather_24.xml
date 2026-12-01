@@ -1,0 +1,40 @@
+<!--
+  The feather that marks the Accessibility mode row, in the fork's own namespace.
+
+  It lives in this module rather than in the app, because the row that uses it is rendered here
+  and library resources are not folded into the app's R.
+
+  Traced from a Flaticon icon ("Feather free icon" by Mayor Icons, style "Detailed Outline").
+  That licence requires attribution; the credit belongs in the README next to the build
+  instructions.
+
+  Stroke 1.75 is measured from Signal's own symbols, not guessed: in accessibility_minus_circle_24
+  the minus bar runs from y=11.12 to 12.88 and the ring from r=10.875 to r=9.13.
+
+  translateX 1.05 centres it. Rendered and measured against Signal's own icons rather than
+  assumed: the ink spans 20.30 x 22.50, where the lock spans 20.45 x 20.95. So the feather is
+  NOT too small, it was sitting one unit left of centre, leaving 2.90 units dead on the right
+  against 1.85 on the left. The shift makes both margins 1.85 and changes nothing else.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="1.05">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="1.75"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M1.7 22.4C2.2 20.7 3 19.4 3.9 18.2 4.3 11 9.5 4.2 20.2 1.7 20 4.6 19.8 6.1 19.2 7.4L14.8 9.7 18 9.7C16.5 13.6 11 17.1 3.9 18.2"/>
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="1.75"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M10.1 10.9C8 12.8 5.6 15.4 3.9 18.3"/>
+    </group>
+</vector>
