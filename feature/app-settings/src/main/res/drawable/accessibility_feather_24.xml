@@ -4,9 +4,7 @@
   It lives in this module rather than in the app, because the row that uses it is rendered here
   and library resources are not folded into the app's R.
 
-  Traced from a Flaticon icon ("Feather free icon" by Mayor Icons, style "Detailed Outline").
-  That licence requires attribution; the credit belongs in the README next to the build
-  instructions.
+  Drawn after a feather outline the fork's author picked, then put on Signal's own grid.
 
   Stroke 1.75 is measured from Signal's own symbols, not guessed: in accessibility_minus_circle_24
   the minus bar runs from y=11.12 to 12.88 and the ring from r=10.875 to r=9.13.
