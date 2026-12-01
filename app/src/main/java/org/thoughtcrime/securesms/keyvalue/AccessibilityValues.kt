@@ -6,6 +6,11 @@
 package org.thoughtcrime.securesms.keyvalue
 
 import org.signal.core.util.LongSerializer
+import org.signal.storage.keyvalue.KeyValueStore
+import org.signal.storage.keyvalue.SignalStoreValues
+import org.signal.storage.keyvalue.booleanValue
+import org.signal.storage.keyvalue.enumValue
+import org.signal.storage.keyvalue.integerValue
 
 /**
  * A corner of the screen. Used for where the exit taps have to land when the tap method is used to
@@ -283,5 +288,6 @@ class AccessibilityValues(store: KeyValueStore) : SignalStoreValues(store) {
    * Deliberately empty: these settings describe one physical device that a caregiver configured, so
    * restoring them onto a different device would silently lock that device down.
    */
-  public override fun getKeysToIncludeInBackup(): List<String> = emptyList()
+  override val keysToIncludeInBackup: List<String>
+    get() = emptyList()
 }

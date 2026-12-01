@@ -29,6 +29,7 @@ import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.keyvalue.AccessibilityCorner
 import org.thoughtcrime.securesms.lock.v2.CreateSvrPinActivity
 import org.thoughtcrime.securesms.util.navigation.safeNavigate
+import org.signal.appsettings.R as AppSettingsR
 
 /**
  * Ten per cent steps, and no zero: the point of the setting is that a call never starts silent, so
@@ -104,7 +105,7 @@ class AccessibilityModeSettingsFragment : ComposeFragment() {
 }
 
 @Composable
-private fun AccessibilityModeSettingsContent(
+internal fun AccessibilityModeSettingsContent(
   state: AccessibilityModeSettingsState,
   onEvent: (AccessibilityModeSettingsEvents) -> Unit,
   onNavigationClick: () -> Unit,
@@ -114,7 +115,10 @@ private fun AccessibilityModeSettingsContent(
   onActivated: () -> Unit
 ) {
   Scaffolds.Settings(
-    title = stringResource(R.string.Accessibility__accessibility_mode),
+    // The label lives in feature/app-settings, where the row that opens this screen is rendered.
+    // Library resources are NOT folded into the app's R (nonTransitiveRClass), so it is addressed
+    // through that module's own R, the way upstream does it for its feature modules.
+    title = stringResource(AppSettingsR.string.Accessibility__accessibility_mode),
     navigationContentDescription = stringResource(R.string.Accessibility__go_back),
     navigationIcon = SignalIcons.ArrowStart.imageVector,
     onNavigationClick = onNavigationClick

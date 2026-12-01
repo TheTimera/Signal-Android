@@ -7,9 +7,9 @@ package org.thoughtcrime.securesms.accessibility
 
 import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
+import org.signal.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.thoughtcrime.securesms.recipients.RecipientId
 import org.thoughtcrime.securesms.util.CommunicationActions
 
 /**
