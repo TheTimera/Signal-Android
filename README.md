@@ -1,111 +1,209 @@
-> ## This is a fork: Signal Android with an Accessibility Mode
+# Signal Android — Accessibility Mode
+
+A fork of [Signal for Android](https://github.com/signalapp/Signal-Android) that adds **Accessibility Mode**: a radically simplified surface for video calls, for someone who cannot operate the full Signal app. A relative sets it up on a shared tablet; from then on the whole app is one large tile per contact. Tapping a tile goes into Signal's own call lobby. There is exactly one way back out — the Signal PIN, or a hidden tap pattern.
+
+It **simplifies**; it does not lock the device down.
+
+> **This is not the official Signal app.** It is an independent, personal fork — a modified version of Signal 8.37.3. It is not provided, endorsed, vetted, approved or secured by Signal Messenger, LLC, and nothing here should be read as a statement by them. It comes with **no warranty of any kind**. For the real app, go to [signal.org](https://signal.org/android/apk/).
 >
-> **Not affiliated with or endorsed by Signal Messenger, LLC.** Everything below this box is
-> Signal's own README, unchanged.
->
-> This fork adds an **Accessibility Mode**: a radically simplified surface for video calls, for
-> someone who cannot operate the full Signal app. A relative sets it up on a shared tablet; from
-> then on the whole app is one tile per contact. Tapping a tile goes straight into Signal's own
-> call lobby. There is exactly one way back out — the Signal PIN, or a hidden tap pattern.
->
-> It simplifies; it does not lock the device down. Only `MainActivity` is intercepted, so
-> notifications and share intents still lead into the normal app.
->
-> | | |
-> |---|---|
-> | Code | branch [`accessibility-mode`](../../tree/accessibility-mode), on top of Signal 8.37.3 |
-> | Why it is built the way it is | [`ACCESSIBILITY_MODE.md`](../../blob/accessibility-mode/ACCESSIBILITY_MODE.md) on that branch |
-> | Built and tested against | Galaxy Tab S5e, Android 11, 1280×800 dp |
-> | Languages | English, German |
-> | Licence | AGPL-3.0-only, same as Signal |
->
-> ### Status — read this before installing it on anyone's device
->
-> This is personal work for one device, not a release. It compiles and it has been exercised in an
-> emulator and on the target tablet, but large parts have never been verified against real call
-> hardware. In particular the release build has **never been started** — it compiles under R8, which
-> says nothing about whether it runs. Debug builds are signed with the public Android debug key.
->
-> If the exit method is misconfigured, the mode can make a tablet hard to get out of. Set up and
-> test the way back out *before* handing the device to anyone.
->
-> ### Building
->
-> ```bash
-> git checkout accessibility-mode
-> ./gradlew :Signal-Android:assemblePlayProdDebug
-> ```
->
-> The Gradle module is `:Signal-Android`, not `:app`. Use the **arm64-v8a** APK for a tablet and the
-> **x86_64** one for an emulator.
+> Note that the build keeps Signal's name, launcher icon and application id. **On the device it is indistinguishable from Signal** — this notice does not reach the person holding the tablet.
 
-# Signal Android
+| | |
+|---|---|
+| Code | branch [`accessibility-mode`](../../tree/accessibility-mode), on top of Signal **8.37.3** |
+| Design rationale | [`ACCESSIBILITY_MODE.md`](../../blob/accessibility-mode/ACCESSIBILITY_MODE.md) |
+| Languages | English, German (two strings have no German text yet) |
+| Licence | AGPL-3.0-only, same as Signal |
 
-Signal is a simple, powerful, and secure messenger that uses your phone's data connection (WiFi/4G/5G) to communicate securely.
+---
 
-Millions of people use Signal every day for free and instantaneous communication anywhere in the world. Send and receive high-fidelity messages, participate in HD voice/video calls, and explore a growing set of new features that help you stay connected. 
+## Screenshots
 
-Signal’s advanced privacy-preserving technology is always enabled, so you can focus on sharing the moments that matter with the people who matter to you.
+The whole app, while the mode is on — the home screen, and what one tap on a tile leads to:
 
-Currently available on the [Play Store](https://play.google.com/store/apps/details?id=org.thoughtcrime.securesms) and [signal.org](https://signal.org/android/apk/).
+<div align="center">
+  <img src="docs/screenshots/home-tiles.png" width="45%" alt="The home screen of Accessibility Mode: one large square tile with a contact's initial and name, and a three-dot overflow button in the top right corner." />
+  <img src="docs/screenshots/call-lobby.png" width="45%" alt="The call lobby: the contact's name and initials centred over the camera preview, with a coral back-arrow button and a green Start Video Call button." />
+</div>
 
-<a href='https://play.google.com/store/apps/details?id=org.thoughtcrime.securesms&pcampaignid=MKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png' height='80px'/></a>
+<sub>Android 11 emulator, 1280 × 800, with one contact set up — hence the single tile.</sub>
 
-Also available on [iOS](https://github.com/signalapp/signal-ios) and [Desktop](https://github.com/signalapp/signal-desktop).
+---
 
-## Contributing Bug Reports
-We use GitHub for bug tracking. Please search the existing issues for your bug and create a new one if the issue is not yet tracked!
+## What the person using the device sees
 
-https://github.com/signalapp/Signal-Android/issues
+**The app starts on contact tiles.** No chat list, no tabs, no conversation menus — large squares with an avatar and a name. One tap starts a call. The system Back button does nothing. The only other thing on the screen is the way back out: a ⋮ button when the Signal PIN is the lock, nothing visible at all when the tap pattern is.
 
-## Joining the Beta
-Want to live life on the bleeding edge and help out with testing?
+<details><summary>In detail</summary>
 
-You can subscribe to Signal Android Beta releases here:
-https://play.google.com/apps/testing/org.thoughtcrime.securesms
+Up to six one-to-one contacts, taken from the six most recent conversations. The layout is one tile per row in portrait up to three contacts and two per row above that; in landscape up to three per row. More than six and the squares would shrink below a comfortable target, so six is a cap, not a design statement.
 
-If you're interested in a life of peace and tranquility, stick with the standard releases.
+The tiles are sorted **alphabetically**, not by recency, so a contact stays where the person learned to find it instead of moving after every call. Groups, SMS threads and "Note to self" are left out. Names follow the recipient, so a nickname set later arrives the next time the screen comes back into view. If there is no conversation yet, the screen says so instead of showing an empty grid.
 
-## Contributing Translations
-Interested in helping translate Signal? Contribute here:
+</details>
 
-https://community.signalusers.org/c/translation-feedback/
+**A tap opens the call lobby, it does not dial.** The person sees who they are about to call and their own camera picture, with two buttons: a green **Start Video Call** and a coral back arrow. Nothing happens until one of them is pressed.
 
-## Contributing Code
+<details><summary>In detail</summary>
 
-If you're new to the Signal codebase, we recommend going through our issues and picking out a simple bug to fix in order to get yourself familiar. Also please have a look at the [CONTRIBUTING.md](https://github.com/signalapp/Signal-Android/blob/main/CONTRIBUTING.md), that might answer some of your questions.
+The tile enters Signal's own pre-join lobby rather than placing the call directly — a deliberate stop between "I touched something" and "it is ringing".
 
-For larger changes and feature ideas, we ask that you propose it on the [unofficial Community Forum](https://community.signalusers.org) for a high-level discussion with the wider community before implementation.
+The two colours are Signal's own call resources, not new ones: the green is `webrtc_answer_background`, the same resource as Signal's "Answer" button; the coral is `webrtc_hangup_background`, the same as "Decline" and "End call". The lobby asks the same pair of questions one step earlier, so it is coloured the same way.
 
-## Contributing Ideas
-Have something you want to say about Signal projects or want to be part of the conversation? Get involved in the [community forum](https://community.signalusers.org).
+If the caregiver switched the camera or microphone button on, those appear in the lobby too — the lobby is not limited to two buttons by construction, only by the shipped defaults.
 
-Help
-====
-## Support
-For troubleshooting and questions, please visit our support center!
+While it rings, the avatar and name stay **centred**, reusing the lobby's own header. Signal's normal bar moves both into the top left corner the moment the call button is tapped, which makes the screen look as though something was lost.
 
-https://support.signal.org/
+</details>
 
-## Documentation
-Looking for documentation? Check out the wiki!
+**Outgoing calls are video only.** During a call there is one large, labelled **End Video Call** button and a volume column. Camera off, mute, camera switch and screen sharing are not there — unless the caregiver switches each one on.
 
-https://github.com/signalapp/Signal-Android/wiki
+<details><summary>In detail</summary>
 
-# Legal things
-## Cryptography Notice
+An *incoming* call arrives as whatever the caller placed: a voice call stays a voice call, and the mode cannot turn it into a video call, because the other side is not sending video. ⚠️ With the camera button hidden — the default — the person then has no way to turn their own camera on for the rest of that call.
 
-This distribution includes cryptographic software. The country in which you currently reside may have restrictions on the import, possession, use, and/or re-export to another country, of encryption software.
-BEFORE using any encryption software, please check your country's laws, regulations and policies concerning the import, possession, or use, and re-export of encryption software, to see if this is permitted.
-See <http://www.wassenaar.org/> for more information.
+The call *actions* are labelled pills: symbol first, words inside the button. Signal's own call screen uses a bare circle with a caption underneath, which asks the user to connect two things that are drawn apart, and to know that a dropped handset means "end call". The secondary controls — the lobby's back arrow, the two volume buttons, the camera switch, screen sharing — stay round icon buttons.
 
-The U.S. Government Department of Commerce, Bureau of Industry and Security (BIS), has classified this software as Export Commodity Control Number (ECCN) 5D002.C.1, which includes information security software using or performing cryptographic functions with asymmetric algorithms.
-The form and manner of this distribution makes it eligible for export under the License Exception ENC Technology Software Unrestricted (TSU) exception (see the BIS Export Administration Regulations, Section 740.13) for both object code and source code.
+The call info sheet cannot be dragged open, and its drag handle is gone with it: a handle that opens nothing is a promise the sheet no longer keeps. The microphone indicator itself is Signal's own; what the mode changes is where the other side's sits, so that it does not collide with a self view pinned to the same corner.
 
-## License
+Your own picture sits in the caregiver's chosen corner and cannot be dragged, because an accidental drag would move it somewhere the person cannot move it back from.
 
+</details>
+
+**The volume is two big buttons.** Calls start at a set level (80 % by default) and, by default, on the speaker — a tablet held at arm's length is not held against an ear.
+
+<details><summary>In detail</summary>
+
+The level is stored as a **percentage**, not as a volume index: the device scale has five steps on one tablet and fifteen on the next, so a stored index would mean something different on each. It is also never set to silence, even if the scale's bottom is zero.
+
+The volume buttons are present from the lobby onwards, but invisible until the call connects: there is nothing to turn up yet, and holding their place stops the whole group from shifting when the call starts. They fade with the same sheet state as the top bar, so with "Always show call controls" off everything disappears together.
+
+⚠️ Forcing the speaker selects the speakerphone on every connect regardless of what else is attached, and the mode removes Signal's audio-output button — so on a device with a headset there is no way back to it.
+
+</details>
+
+**Incoming calls fill the screen.** Decline and Answer, nothing else — unless the caregiver adds "Answer without video". While the mode is on, message notifications stay hidden by default; incoming calls still ring.
+
+<details><summary>In detail</summary>
+
+There is no back arrow on the answer screen. Signal's back action finishes the call activity rather than shrinking it to a corner, so the answer screen would vanish while the phone kept ringing — and while Signal is in the foreground the mode puts the ringing notification on a quiet channel, so there would be no banner to get back to it. In the background the call keeps Signal's normal channel and its full-screen notification.
+
+Hiding message notifications is the one switch whose **off** position reopens a path rather than merely adding a button: tapping a message notification lands in the full Signal app, past the PIN and the tap pattern. Calls are not affected; Signal builds those on a different channel.
+
+</details>
+
+---
+
+## What the caregiver sets up
+
+The mode is switched on in **Signal → Settings → Accessibility mode**, which is also where every exception lives. The way-out setting comes first, then the switches; the **Turn on Accessibility mode** button sits at the bottom of the page, so the device is configured before it changes behaviour.
+
+<div align="center">
+  <img src="docs/screenshots/settings-mode.png" width="45%" alt="The top of the Accessibility mode settings page: how to exit, always show call controls, hide message notifications, and four of the per-button exceptions, inside Signal's two-pane settings screen." />
+  <img src="docs/screenshots/settings-mode-bottom.png" width="45%" alt="The bottom of the same page: microphone and camera-switch buttons, turn the camera back on by itself, self-view corner, speaker, starting volume, screen sharing, and the blue Turn on Accessibility mode button." />
+</div>
+
+<sub>⚠️ These two shots are one particular configuration, not the shipped defaults — "Always show call controls" is off here and the self view is in the top right, where the defaults are on and bottom right.</sub>
+
+Pressing that button asks for the Signal PIN, if the PIN is the chosen way out: the dialog will not let you continue until the PIN is right. With no PIN on the device it instead offers the tap pattern or creating a PIN, and with the tap pattern chosen it only warns — in both of those cases there is nothing to verify. The same dialog links to a page explaining what the mode is and which of the two locks to choose.
+
+<div align="center">
+  <img src="docs/screenshots/turn-on.png" width="45%" alt="The dialog shown when switching the mode on: This is Accessibility mode, with a Signal PIN field, a warning that a forgotten PIN cannot be recovered, and a greyed-out Got it button." />
+  <img src="docs/screenshots/info.png" width="45%" alt="The About Accessibility mode page explaining who the mode is for, who should set it up, the two ways of locking the settings, and a Tips section." />
+</div>
+
+| Setting | Default | What it does |
+|---|---|---|
+| Always show call controls | on | Buttons stay on screen for the whole call instead of fading out |
+| Hide message notifications | on | No message or missed-call notifications while the mode is on. Incoming calls still ring |
+| Camera button | off | Adds a camera on/off button to the call screen |
+| Answer without video button | off | Adds a button for answering an incoming video call with the camera off |
+| Microphone button | off | Adds a mute button to the call screen |
+| Camera switch button | off | Adds front/rear switching |
+| Turn the camera back on by itself | on | Brings the camera back after the screen locked or a remote-maintenance session ended |
+| Position of your own picture | bottom right | Which corner the self view sits in |
+| Always use the speaker | on | Every call goes to the speakerphone on connect |
+| Volume at the start of a call | 80 % | How loud a connected call starts |
+| Screen sharing button | off | Adds sharing the screen, and stopping again |
+
+<details><summary>Why "turn the camera back on by itself" exists</summary>
+
+The camera button is hidden unless the caregiver ticked it. So when something other than the user switches the camera off — the screen locking, a remote-maintenance session (AirDroid and friends) ending — it would otherwise stay dark for the rest of the call, and the person in front of the device cannot know why.
+
+</details>
+
+<details><summary>Why the screen sharing row can be a notice instead of a switch</summary>
+
+Screen sharing is enabled by Signal's own server flag, which defaults to off until the device is registered and the configuration has arrived. Until then the row shows a short explanation in place of the switch, rather than disappearing and leaving the caregiver hunting for a row every guide mentions. If it never turns into a switch, Signal has the feature off for that account.
+
+</details>
+
+### Pair it with a kiosk app
+
+Accessibility Mode simplifies Signal; it does not keep anyone inside Signal. The home button, the recent-apps list and every other app on the device still work. If the tablet should show nothing but this one screen, put it behind a kiosk launcher — [FreeKiosk](https://play.google.com/store/apps/details?id=com.freekiosk) is free and open source and does the job. That is the combination this fork is meant for: the kiosk app decides *which* app the device runs, Accessibility Mode decides what that app looks like.
+
+<details><summary>What the mode does <em>not</em> do by itself</summary>
+
+It is not a kiosk or lockdown mode. Only `MainActivity` is replaced, so share intents and other activity entry points still lead into the normal, full Signal app — a deliberate simplification rather than a cage. Notifications are the exception: with the default on, message notifications are suppressed outright, and the incoming-call notification is restyled and re-channelled while Signal is in the foreground.
+
+</details>
+
+### The way back out
+
+Either the **Signal PIN**, or a **tap pattern**: by default seven taps in the top right corner within two seconds. The corner, the number of taps and the time limit can all be changed — the three rows are greyed out while the Signal PIN switch above them is on, because then the PIN is the way out and the pattern is not in use. Exactly one of the two is always available.
+
+<div align="center">
+  <img src="docs/screenshots/settings-exit.png" width="45%" alt="The How to exit Accessibility mode page: the Signal PIN switch is on, so the tap-pattern rows below it — corner, number of taps, time limit — are greyed out, next to a preview showing which corner to tap." />
+  <img src="docs/screenshots/leave.png" width="45%" alt="The Leave Accessibility mode dialog over the tile screen, asking for the Signal PIN to switch back to the full app." />
+</div>
+
+<details><summary>Why the tap pattern is bounded</summary>
+
+Each value is reasonable on its own, and "ten taps in one second" is not reachable by hand. With the PIN method off, the gesture is the only way back into the settings — so an impossible pair is a **permanent lockout**, after which the app can only offer resetting Signal.
+
+The limit is one number in one place (at most four taps per second, against a shipped default of 3.5), checked on three levels: the settings list never offers an unreachable pair, both setters clamp it, and the gesture reads the effective values — so a pair stored by an older build cannot take effect, which matters precisely when nobody can open the settings to correct it.
+
+The PIN is the safer lock but the harsher failure: a forgotten Signal PIN cannot be recovered, and the account would have to be deleted and set up again.
+
+</details>
+
+---
+
+## Status — read this before installing it on anyone's device
+
+This is personal work for one device, not a release.
+
+- It compiles. The current 8.37.3 debug APKs were built on 30 November 2026 and have been exercised in an Android 11 emulator and installed on a tablet.
+- **Nothing has been built in release form since the 8.37.3 rebase.** The last release build was 8.30.2 on 22 October 2026; R8 completed and produced APKs, which are unsigned. No release build of the current code has ever been produced, signed or started.
+- **Everything that needs a connected call is unverified**: the in-call screen, the volume column, the microphone indicators, the self-view corner, the camera coming back by itself, the tap gesture, and how an incoming voice call behaves.
+- Debug builds are signed with a locally generated Android debug certificate (`CN=Android Debug`). It identifies nobody, and it differs per machine — a rebuild on another computer cannot update an existing install, so the app would have to be uninstalled first, taking the account with it.
+- The build keeps Signal's application ID, so it **replaces** the official Signal app rather than sitting beside it, and Android will refuse to install it over an app signed by Signal.
+
+If the exit method is misconfigured, the mode can make a tablet hard to get out of. **Set up and test the way back out before handing the device to anyone.**
+
+## Building
+
+```bash
+git checkout accessibility-mode
+./gradlew :Signal-Android:assemblePlayProdDebug
+```
+
+The Gradle module is `:Signal-Android`, not `:app`. Use the **arm64-v8a** APK for a tablet and the **x86_64** one for an emulator.
+
+Prerequisites beyond a normal Android checkout: **JDK 21** (Gradle is configured not to download it), an Android SDK with **NDK and CMake**, and roughly **12 GB of free RAM** for the Gradle daemon. The rest follows Signal's own [build instructions](https://github.com/signalapp/Signal-Android/wiki/Building-Signal-from-source).
+
+## Relationship to upstream
+
+The fork is a series of commits on top of Signal 8.37.3, rebased onto new Signal releases rather than merged, so the change set stays readable. Its own strings live in separate `strings_accessibility.xml` files, because Signal's `strings.xml` comes from Transifex and is overwritten on every rebase. Three content descriptions do reuse Signal's existing keys, and those are the ones to re-check after each version jump.
+
+The reasoning behind the individual decisions — why the drag handle went, why the colours are Signal's own, why there is no back arrow on the answer screen — is in [`ACCESSIBILITY_MODE.md`](../../blob/accessibility-mode/ACCESSIBILITY_MODE.md) on the code branch.
+
+## Licence
+
+AGPL-3.0-only, the same as Signal, with Signal's copyright retained:
+
+```
 Copyright 2013 Signal Messenger, LLC
+```
 
-Licensed under the GNU AGPLv3: https://www.gnu.org/licenses/agpl-3.0.html
-
-Google Play and the Google Play logo are trademarks of Google LLC.
+Signal's own cryptography and export notice applies unchanged; see [Signal's README](https://github.com/signalapp/Signal-Android#legal-things) and [`NOTICE`](NOTICE). Google Play and the Google Play logo are trademarks of Google LLC.
