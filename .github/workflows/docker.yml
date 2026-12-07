@@ -51,7 +51,29 @@ jobs:
           df -h
           docker system df || true
       - name: Test build
-        run: docker run --memory=12g --rm -v "$(pwd)":/project -w /project signal-android ./gradlew --no-daemon --max-workers=1 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=512m" -Dkotlin.compiler.execution.strategy=in-process bundlePlayProdRelease
+        run: |
+          # The container starts from scratch every night: no Gradle daemon and no
+          # dependency cache, so every run re-fetches the Gradle distribution plus
+          # all plugins and dependencies. A single hiccup at Maven Central, the
+          # plugin portal or Google then fails the whole job. Retry those, but not
+          # a genuine build error -- each attempt costs about 25 minutes.
+          log="$RUNNER_TEMP/test-build.log"
+          for attempt in 1 2 3; do
+            if docker run --memory=12g --rm -v "$(pwd)":/project -w /project signal-android ./gradlew --no-daemon --max-workers=1 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=512m" -Dkotlin.compiler.execution.strategy=in-process bundlePlayProdRelease 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if ! grep -qE 'Could not resolve|not found in any of the following sources|Could not (GET|HEAD) |Read timed out|Connect timed out|Connection reset|Could not download' "$log"; then
+              echo "::error::Test build failed, and not from a download error -- not retrying"
+              exit 1
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo "::error::Test build failed three times in a row while downloading dependencies"
+              exit 1
+            fi
+            echo "::warning::Test build attempt $attempt failed while downloading dependencies, retrying"
+            sleep 120
+          done
+          exit 1
       - name: Disk usage after test build
         if: always()
         run: |
