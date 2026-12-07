@@ -10,6 +10,14 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      # Check both branches: `main` tracks Signal, `accessibility-mode` carries the
+      # fork's own work. Running both tells whether a failure comes from upstream or
+      # from the fork. Each matrix entry gets its own runner, so wall-clock time
+      # stays the same. fail-fast off, or one failure would cancel the other job.
+      fail-fast: false
+      matrix:
+        ref: [main, accessibility-mode]
     steps:
       - name: Free up disk space
         run: |
@@ -35,6 +43,8 @@ jobs:
           docker system df || true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # gh api repos/actions/checkout/commits/v6 --jq '.sha'
+        with:
+          ref: ${{ matrix.ref }}
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
       - name: Build image
