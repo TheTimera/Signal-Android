@@ -4,13 +4,13 @@ A fork of [Signal for Android](https://github.com/signalapp/Signal-Android) that
 
 It **simplifies**; it does not lock the device down.
 
-> **This is not the official Signal app.** It is an independent, personal fork — a modified version of Signal 8.37.3. It is not provided, endorsed, vetted, approved or secured by Signal Messenger, LLC, and nothing here should be read as a statement by them. It comes with **no warranty of any kind**. For the real app, go to [signal.org](https://signal.org/android/apk/).
+> **This is not the official Signal app.** It is an independent, personal fork — a modified version of Signal 8.38.2. It is not provided, endorsed, vetted, approved or secured by Signal Messenger, LLC, and nothing here should be read as a statement by them. It comes with **no warranty of any kind**. For the real app, go to [signal.org](https://signal.org/android/apk/).
 >
 > Note that the build keeps Signal's name, launcher icon and application id. **On the device it is indistinguishable from Signal** — this notice does not reach the person holding the tablet.
 
 | | |
 |---|---|
-| Code | branch [`accessibility-mode`](../../tree/accessibility-mode), on top of Signal **8.37.3** |
+| Code | branch [`accessibility-mode`](../../tree/accessibility-mode), on top of Signal **8.38.2** |
 | Design rationale | [`ACCESSIBILITY_MODE.md`](../../blob/accessibility-mode/ACCESSIBILITY_MODE.md) |
 | Languages | English, German (two strings have no German text yet) |
 | Licence | AGPL-3.0-only, same as Signal |
@@ -173,8 +173,8 @@ The PIN is the safer lock but the harsher failure: a forgotten Signal PIN cannot
 
 This is personal work for one device, not a release.
 
-- It compiles. The current 8.37.3 debug APKs were built on 30 November 2026 and have been exercised in an Android 11 emulator and installed on a tablet.
-- **Nothing has been built in release form since the 8.37.3 rebase.** The last release build was 8.30.2 on 22 October 2026; R8 completed and produced APKs, which are unsigned. No release build of the current code has ever been produced, signed or started.
+- It compiles. The 8.38.2 debug APKs were built on 6 December 2026. **That code has not been run anywhere yet** — no emulator, no device. The version before it, 8.37.3, was exercised in an Android 11 emulator and installed on a tablet on 30 November 2026, and the screenshots above come from that run.
+- **No release build exists for this code.** The last release build was 8.30.2 on 22 October 2026; R8 completed and produced APKs, which are unsigned. Neither 8.37.3 nor 8.38.2 has ever been built, signed or started in release form.
 - **Everything that needs a connected call is unverified**: the in-call screen, the volume column, the microphone indicators, the self-view corner, the camera coming back by itself, the tap gesture, and how an incoming voice call behaves.
 - Debug builds are signed with a locally generated Android debug certificate (`CN=Android Debug`). It identifies nobody, and it differs per machine — a rebuild on another computer cannot update an existing install, so the app would have to be uninstalled first, taking the account with it.
 - The build keeps Signal's application ID, so it **replaces** the official Signal app rather than sitting beside it, and Android will refuse to install it over an app signed by Signal.
@@ -194,7 +194,7 @@ Prerequisites beyond a normal Android checkout: **JDK 21** (Gradle is configured
 
 ## Relationship to upstream
 
-The fork is a series of commits on top of Signal 8.37.3, rebased onto new Signal releases rather than merged, so the change set stays readable. Its own strings live in separate `strings_accessibility.xml` files, because Signal's `strings.xml` comes from Transifex and is overwritten on every rebase. Three content descriptions do reuse Signal's existing keys, and those are the ones to re-check after each version jump.
+The fork is a series of commits on top of Signal 8.38.2, rebased onto new Signal releases rather than merged, so the change set stays readable. Its own strings live in separate `strings_accessibility.xml` files, because Signal's `strings.xml` comes from Transifex and is overwritten on every rebase. Three content descriptions do reuse Signal's existing keys, and those are the ones to re-check after each version jump.
 
 The reasoning behind the individual decisions — why the drag handle went, why the colours are Signal's own, why there is no back arrow on the answer screen — is in [`ACCESSIBILITY_MODE.md`](../../blob/accessibility-mode/ACCESSIBILITY_MODE.md) on the code branch.
 
