@@ -4,13 +4,13 @@ A fork of [Signal for Android](https://github.com/signalapp/Signal-Android) that
 
 It **simplifies**; it does not lock the device down.
 
-> **This is not the official Signal app.** It is an independent, personal fork — a modified version of Signal 8.38.2. It is not provided, endorsed, vetted, approved or secured by Signal Messenger, LLC, and nothing here should be read as a statement by them. It comes with **no warranty of any kind**. For the real app, go to [signal.org](https://signal.org/android/apk/).
+> **This is not the official Signal app.** It is an independent, personal fork — a modified version of Signal 8.40.2. It is not provided, endorsed, vetted, approved or secured by Signal Messenger, LLC, and nothing here should be read as a statement by them. It comes with **no warranty of any kind**. For the real app, go to [signal.org](https://signal.org/android/apk/).
 >
 > Note that the build keeps Signal's name, launcher icon and application id. **On the device it is indistinguishable from Signal** — this notice does not reach the person holding the tablet.
 
 | | |
 |---|---|
-| Code | branch [`accessibility-mode`](../../tree/accessibility-mode), on top of Signal **8.38.2** |
+| Code | branch [`accessibility-mode`](../../tree/accessibility-mode), on top of Signal **8.40.2** |
 | Design rationale | [`ACCESSIBILITY_MODE.md`](../../blob/accessibility-mode/ACCESSIBILITY_MODE.md) |
 | Languages | English, German (two strings have no German text yet) |
 | Licence | AGPL-3.0-only, same as Signal |
@@ -173,8 +173,9 @@ The PIN is the safer lock but the harsher failure: a forgotten Signal PIN cannot
 
 This is personal work for one device, not a release.
 
-- It compiles. The 8.38.2 debug APKs were built on 6 December 2026. **That code has not been run anywhere yet** — no emulator, no device. The version before it, 8.37.3, was exercised in an Android 11 emulator and installed on a tablet on 30 November 2026, and the screenshots above come from that run.
-- **No release build exists for this code.** The last release build was 8.30.2 on 22 October 2026; R8 completed and produced APKs, which are unsigned. Neither 8.37.3 nor 8.38.2 has ever been built, signed or started in release form.
+- It compiles, and it runs. The 8.40.2 debug APKs were built on 23 December 2026, and the `armeabi-v7a` build was installed the same day on a Galaxy Tab S2 (SM-T815) running LineageOS 18.1 / Android 11: it registered, stayed up, and Accessibility Mode opened from Settings. The screenshots above are older — they come from an Android 11 emulator run of 8.37.3 on 30 November 2026.
+- On that first start, Signal crashed once while creating its passphrase — `IllegalStateException: Not allowed to start service KeyCachingService: app is in background`, raised from `PassphraseActivity` by way of `PassphraseCreateActivity`. All three files involved are unmodified Signal code; the fork does not touch them. The next start went through and nothing crashed again.
+- **No release build exists for this code.** The last release build was 8.30.2 on 22 October 2026; R8 completed and produced APKs, which are unsigned. None of 8.37.3, 8.38.2 or 8.40.2 has ever been built, signed or started in release form.
 - **Everything that needs a connected call is unverified**: the in-call screen, the volume column, the microphone indicators, the self-view corner, the camera coming back by itself, the tap gesture, and how an incoming voice call behaves.
 - Debug builds are signed with a locally generated Android debug certificate (`CN=Android Debug`). It identifies nobody, and it differs per machine — a rebuild on another computer cannot update an existing install, so the app would have to be uninstalled first, taking the account with it.
 - The build keeps Signal's application ID, so it **replaces** the official Signal app rather than sitting beside it, and Android will refuse to install it over an app signed by Signal.
@@ -188,13 +189,13 @@ git checkout accessibility-mode
 ./gradlew :Signal-Android:assemblePlayProdDebug
 ```
 
-The Gradle module is `:Signal-Android`, not `:app`. Use the **arm64-v8a** APK for a tablet and the **x86_64** one for an emulator.
+The Gradle module is `:Signal-Android`, not `:app`. Pick the APK that matches the tablet's CPU — `adb shell getprop ro.product.cpu.abi` says which: **arm64-v8a** for a 64-bit device, **armeabi-v7a** for an older 32-bit one. The **x86_64** APK is for an emulator.
 
 Prerequisites beyond a normal Android checkout: **JDK 21** (Gradle is configured not to download it), an Android SDK with **NDK and CMake**, and roughly **12 GB of free RAM** for the Gradle daemon. The rest follows Signal's own [build instructions](https://github.com/signalapp/Signal-Android/wiki/Building-Signal-from-source).
 
 ## Relationship to upstream
 
-The fork is a series of commits on top of Signal 8.38.2, rebased onto new Signal releases rather than merged, so the change set stays readable. Its own strings live in separate `strings_accessibility.xml` files, because Signal's `strings.xml` comes from Transifex and is overwritten on every rebase. Three content descriptions do reuse Signal's existing keys, and those are the ones to re-check after each version jump.
+The fork is a series of commits on top of Signal 8.40.2, rebased onto new Signal releases rather than merged, so the change set stays readable. Its own strings live in separate `strings_accessibility.xml` files, because Signal's `strings.xml` comes from Transifex and is overwritten on every rebase. Three content descriptions do reuse Signal's existing keys, and those are the ones to re-check after each version jump.
 
 The reasoning behind the individual decisions — why the drag handle went, why the colours are Signal's own, why there is no back arrow on the answer screen — is in [`ACCESSIBILITY_MODE.md`](../../blob/accessibility-mode/ACCESSIBILITY_MODE.md) on the code branch.
 
