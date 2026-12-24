@@ -19,10 +19,13 @@
   <!-- Tile view -->
   <string name="Accessibility__start_video_call">Videoanruf starten</string>
   <string name="Accessibility__end_video_call">Videoanruf beenden</string>
+  <!-- The same button when this device sends no video: an incoming call can be voice only -->
+  <string name="Accessibility__end_call">Anruf beenden</string>
   <string name="Accessibility__volume_up">Lautstärke erhöhen</string>
   <string name="Accessibility__volume_down">Lautstärke verringern</string>
   <string name="Accessibility__more_options">Weitere Optionen</string>
   <string name="Accessibility__call_ended">Anruf beendet</string>
+  <string name="Accessibility__no_duration">00:00</string>
   <string name="Accessibility__no_contacts_yet">Noch keine Kontakte. Wer dieses Gerät eingerichtet hat, muss zuerst einen Chat beginnen.</string>
   <string name="Accessibility__you_are_already_in_a_call">Du telefonierst bereits.</string>
 
@@ -81,6 +84,8 @@
   <string name="Accessibility__screen_sharing_unavailable_label">Auf diesem Gerät noch nicht verfügbar. Ob Anrufe den Bildschirm teilen dürfen, gibt Signal vom Server vor, und diese Angabe kommt erst an, wenn das Gerät registriert und Signal einmal neu gestartet wurde. Der Schalter erscheint dann von selbst an dieser Stelle — bleibt er aus, hat Signal die Funktion für dieses Konto abgeschaltet.</string>
   <string name="Accessibility__turn_on_accessibility_mode">Einfachen Modus einschalten</string>
   <string name="Accessibility__turn_off_accessibility_mode">Einfachen Modus ausschalten</string>
+  <!-- %1$d is the percentage; %% is a single percent sign. German puts a space before it, as English does here. -->
+  <string name="Accessibility__percent">%1$d %%</string>
 
   <!-- Exit screen -->
   <string name="Accessibility__pin_gets_you_out">Deine Signal-PIN bringt dich aus dem einfachen Modus heraus. Ist das ausgeschaltet, ist das Tippmuster unten der einzige Weg hinaus.</string>

@@ -178,7 +178,10 @@ fun CallControls(
 
       if (callControlsState.displayEndCallButton) {
         if (simplified) {
-          EndVideoCallButton(onClick = callScreenControlsListener::onEndCallPressed)
+          EndCallButton(
+            isVideoCall = callControlsState.isVideoEnabled,
+            onClick = callScreenControlsListener::onEndCallPressed
+          )
         } else {
           HangupButton(onClick = callScreenControlsListener::onEndCallPressed)
         }

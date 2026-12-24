@@ -112,8 +112,8 @@ class AccessibilityModeSettingsViewModel : ViewModel() {
       hideMessageNotifications = SignalStore.accessibility.hideMessageNotifications,
       allowScreenShare = SignalStore.accessibility.allowScreenShare,
       callStartVolumePercent = SignalStore.accessibility.callStartVolumePercent,
-      // The row stays off the page entirely when Signal's server has screen sharing switched off:
-      // a toggle that can never do anything is worse than no toggle.
+      // When Signal's server has screen sharing switched off, the row carries a notice
+      // instead of a toggle: a switch that can never do anything is worse than no switch.
       screenShareAvailable = RemoteConfig.screenSharing,
       hasPin = SignalStore.svr.hasPin(),
       exitWithPin = SignalStore.accessibility.exitWithPin

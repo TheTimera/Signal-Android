@@ -90,7 +90,7 @@ fun CallBackButton(
       // Signal colours that pair the same way everywhere -- green to accept, red to decline and to
       // hang up -- and the lobby is the same decision one step earlier. These are Signal's own
       // resources rather than a custom shade: webrtc_hangup_background (#F07168), the one
-      // EndVideoCallButton, HangupButton and "Decline" already use.
+      // EndCallButton, HangupButton and "Decline" already use.
       containerColor = colorResource(id = R.color.webrtc_hangup_background),
       contentColor = colorResource(id = CoreUiR.color.signal_light_colorOnPrimary)
     )
@@ -103,14 +103,23 @@ fun CallBackButton(
   }
 }
 
-/** Hang up, as a labelled pill. Same shape and height as [StartCallButton]. */
+/**
+ * Hang up, as a labelled pill. Same shape and height as [StartCallButton].
+ *
+ * The label follows the call rather than the mode: an incoming call can be voice only, and the mode
+ * cannot offer a way into video, so naming video on the only button would name something that is
+ * not there. Same reasoning as the "Call ended" notice on the tile screen, which is deliberately
+ * not "Video call ended". The measure is this device's own camera -- the control state carries no
+ * field for the other side's video, and plumbing one in is not worth a button label.
+ */
 @Composable
-fun EndVideoCallButton(
+fun EndCallButton(
+  isVideoCall: Boolean,
   onClick: () -> Unit,
   modifier: Modifier = Modifier
 ) {
   CallActionButton(
-    text = stringResource(id = R.string.Accessibility__end_video_call),
+    text = stringResource(id = if (isVideoCall) R.string.Accessibility__end_video_call else R.string.Accessibility__end_call),
     imageVector = ImageVector.vectorResource(id = R.drawable.symbol_phone_down_fill_24),
     containerColor = colorResource(id = R.color.webrtc_hangup_background),
     onClick = onClick,

@@ -13,6 +13,26 @@
   bet taken again. Better four words twice than a mode that is left untranslated after the
   next upstream merge.
 
+  THE KOTLIN SIDE DOES BORROW, AND ON PURPOSE. The rule above governs this file. Seven call
+  sites in the mode's own composables point at six of Signal's keys:
+
+    AccessibilityCallButtons.kt    CallScreenTopBar__go_back
+                                   CallOverflowPopupWindow__share_screen
+                                   SwitchCameraButton__switch_camera_direction
+    CallScreenPreJoinOverlay.kt    CallScreenTopBar__go_back
+    IncomingCallScreen.kt          WebRtcCallScreen__decline
+                                   WebRtcCallScreen__answer
+                                   WebRtcCallScreen__answer_without_video
+
+  Every one of them is a screen reader description or the two words on an answer button; every
+  one names something Signal itself names on the same screen; and every one arrives with
+  Signal's hundred translations, which this fork has in two. Weighed on 24 December 2026 against
+  writing our own: a key Signal drops breaks the BUILD, it does not crash the device, because
+  R.string is resolved while compiling. The alarm is therefore loud and it arrives before
+  anything ships, which is the opposite of the 8.30.1 case above, where a removed drawable was
+  found the same way. A runtime fallback by name lookup was considered and rejected: it would
+  trade that loud failure for a silent one, serving our English to every other language.
+
   German version: app/src/main/res/values-de/strings_accessibility.xml
 -->
 <resources>
@@ -20,6 +40,8 @@
   <!-- Tile view -->
   <string name="Accessibility__start_video_call">Start Video Call</string>
   <string name="Accessibility__end_video_call">End Video Call</string>
+  <!-- The same button when this device sends no video: an incoming call can be voice only -->
+  <string name="Accessibility__end_call">End Call</string>
   <string name="Accessibility__volume_up">Turn the volume up</string>
   <string name="Accessibility__volume_down">Turn the volume down</string>
   <string name="Accessibility__more_options">More options</string>
