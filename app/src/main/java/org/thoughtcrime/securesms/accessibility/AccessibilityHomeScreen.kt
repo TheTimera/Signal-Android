@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.delay
 import org.signal.core.models.recipients.RecipientId
 import org.signal.core.ui.compose.Dialogs
@@ -67,6 +68,13 @@ private val TILE_SPACING = 24.dp
 
 /** Reserved for the "call ended" notice, so the tiles do not move when it comes and goes. */
 private val NOTICE_HEIGHT = 108.dp
+
+/**
+ * How long after a call's end the notice may still start. Generous against the 4 to 8 seconds the
+ * test tablet's call screen takes to close; short enough that nobody coming back later is told
+ * about a call from earlier.
+ */
+private const val ENDED_CALL_NOTICE_MAX_WAIT_MILLIS = 60_000L
 
 /** How big the invisible exit target is. Large enough to hit, small enough to miss by accident. */
 private val EXIT_TARGET_SIZE = 84.dp
@@ -146,31 +154,64 @@ fun AccessibilityHomeScreen(
 }
 
 /**
- * "Call ended" and how long it lasted, for [ENDED_CALL_NOTICE_MILLIS] after hanging up.
+ * "Call ended" and how long it lasted, for [ENDED_CALL_NOTICE_MILLIS] after hanging up -- or "Not
+ * reached" when a call this device placed was never picked up.
  *
  * Holds its height even when there is nothing to say. The alternative -- appearing and disappearing
  * above the tiles -- would move the tiles twice per call, and this screen's whole point is that the
  * target stays where it was.
+ *
+ * The time counts from the moment this screen is actually in front again, not from the end of the
+ * call. Measured on the test tablet on 25 December 2026: after an unanswered call the call screen
+ * stays up for 4 to 8 seconds, because switching the audio mode back while the disconnect tone plays
+ * hangs that device's audio driver (once long enough for Android to kill audioserver). Counted from
+ * the end of the call, "Not reached" was on screen for about 4 of its 10 seconds.
  */
 @Composable
 private fun EndedCallNotice(
   endedCall: AccessibilityEndedCall?,
   onExpired: () -> Unit
 ) {
-  val remaining = endedCall?.let { ENDED_CALL_NOTICE_MILLIS - (System.currentTimeMillis() - it.endedAtMillis) }
+  // Per notice: a new call starts its own count.
+  var shownAtMillis by remember(endedCall) { mutableStateOf<Long?>(null) }
 
-  LaunchedEffect(endedCall) {
-    if (endedCall != null) {
-      delay(remaining?.coerceAtLeast(0L) ?: 0L)
-      onExpired()
+  // Runs when the screen comes back to the front, and again when a notice arrives while it already
+  // is -- the call screen can close before or after the call's last state change, both happen.
+  LifecycleResumeEffect(endedCall) {
+    if (endedCall != null && shownAtMillis == null) {
+      val now = System.currentTimeMillis()
+      if (now - endedCall.endedAtMillis > ENDED_CALL_NOTICE_MAX_WAIT_MILLIS) {
+        // Back here long after the call: a notice about it would only confuse.
+        onExpired()
+      } else {
+        shownAtMillis = now
+      }
     }
+    onPauseOrDispose { }
   }
+
+  LaunchedEffect(shownAtMillis) {
+    val shown = shownAtMillis ?: return@LaunchedEffect
+    delay((ENDED_CALL_NOTICE_MILLIS - (System.currentTimeMillis() - shown)).coerceAtLeast(0L))
+    onExpired()
+  }
+
+  // Before the screen is in front nobody sees it either way; afterwards, the remaining time decides.
+  val remaining = endedCall?.let { shownAtMillis?.let { ENDED_CALL_NOTICE_MILLIS - (System.currentTimeMillis() - it) } ?: ENDED_CALL_NOTICE_MILLIS }
 
   Box(
     contentAlignment = Alignment.Center,
     modifier = Modifier.height(NOTICE_HEIGHT)
   ) {
-    if (endedCall != null && (remaining ?: 0L) > 0L) {
+    if (endedCall != null && (remaining ?: 0L) > 0L && !endedCall.reached) {
+      // A call this device placed that was never picked up: no duration, just the plain fact. Same
+      // place and colour as "Call ended", so the tiles do not move and the eye finds it where it looks.
+      Text(
+        text = stringResource(R.string.Accessibility__not_reached),
+        style = MaterialTheme.typography.headlineMedium,
+        color = MaterialTheme.colorScheme.error
+      )
+    } else if (endedCall != null && (remaining ?: 0L) > 0L) {
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
           // "Call ended" rather than "Video call ended": an incoming call can be voice only, and

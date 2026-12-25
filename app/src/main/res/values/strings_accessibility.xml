@@ -47,6 +47,8 @@
   <string name="Accessibility__more_options">More options</string>
   <string name="Accessibility__call_ended">Call ended</string>
   <string name="Accessibility__no_duration">00:00</string>
+  <!-- Shown instead of "Call ended" when a call this device placed was never picked up, or was busy -->
+  <string name="Accessibility__not_reached">Not reached</string>
   <string name="Accessibility__no_contacts_yet">No contacts yet. Whoever set up this device needs to start a chat first.</string>
   <string name="Accessibility__you_are_already_in_a_call">You are already in a call.</string>
 

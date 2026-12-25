@@ -23,13 +23,20 @@ data class AccessibilityContact(
 /**
  * The call that just ended, while it is still worth saying so.
  *
- * [endedAtMillis] rather than a countdown: the screen can be left and come back, and the notice has
- * to disappear on time either way.
+ * [endedAtMillis] is when the call ended. The notice's own ten seconds count from when the home screen
+ * is in front again (see EndedCallNotice); [endedAtMillis] only decides whether it is still worth
+ * showing at all, so nobody returning much later is told about an old call.
  */
 @Immutable
 data class AccessibilityEndedCall(
   val durationMillis: Long,
-  val endedAtMillis: Long
+  val endedAtMillis: Long,
+  /**
+   * False for a call this device placed that nobody picked up, or that met a busy line. There is no
+   * duration to show then, and without a notice at all the person is back on the tiles after a
+   * minute of ringing with no way to tell "nobody answered" from "something broke".
+   */
+  val reached: Boolean = true
 )
 
 @Immutable

@@ -36,9 +36,17 @@ class AccessibilityHomeViewModel : ViewModel() {
 
   /**
    * When the call that is currently running connected, or -1 while none is. Only a call that was
-   * actually connected gets a duration -- one that was never picked up has nothing to report.
+   * actually connected gets a duration -- one that was never picked up gets "Not reached" instead,
+   * and only if this device placed it (see [dialing]).
    */
   private var connectedAtMillis = -1L
+
+  /**
+   * True from the moment this device places a call until that call connects or ends. Needed because
+   * RECIPIENT_UNAVAILABLE alone says too little: Signal also posts it when an INCOMING call times out
+   * unanswered (ActiveCallActionProcessorDelegate.handleEnded), and "Not reached" would be false there.
+   */
+  private var dialing = false
 
   /**
    * Held so it can be cancelled in [onCleared]. Signal replaced the annotation-driven EventBus with
@@ -110,6 +118,7 @@ class AccessibilityHomeViewModel : ViewModel() {
   private fun onCallEvent(event: WebRtcViewModel) {
     when {
       event.state == WebRtcViewModel.State.CALL_CONNECTED -> {
+        dialing = false
         if (connectedAtMillis == -1L) {
           connectedAtMillis = if (event.callConnectedTime > 0) event.callConnectedTime else System.currentTimeMillis()
         }
@@ -138,6 +147,23 @@ class AccessibilityHomeViewModel : ViewModel() {
         // The other side may have become a contact, or their name may have changed while talking.
         load()
       }
+
+      // This device is dialing. CALL_RINGING is posted only by OutgoingCallActionProcessor, when the
+      // other side starts ringing; CALL_OUTGOING covers the moment before that.
+      event.state == WebRtcViewModel.State.CALL_OUTGOING || event.state == WebRtcViewModel.State.CALL_RINGING -> dialing = true
+
+      // Nobody picked up (TIMEOUT), the other side hung up before answering, or the line was busy.
+      // Hanging up oneself while it still rings ends in CALL_DISCONNECTED instead and gets no notice:
+      // the person ended it, there is nothing to explain.
+      dialing && (event.state == WebRtcViewModel.State.RECIPIENT_UNAVAILABLE || event.state == WebRtcViewModel.State.CALL_BUSY) -> {
+        dialing = false
+        val now = System.currentTimeMillis()
+        _state.update { it.copy(endedCall = AccessibilityEndedCall(durationMillis = 0L, endedAtMillis = now, reached = false)) }
+      }
+
+      // Any other ending of a dialed call, the user's own hang-up above all. CALL_PRE_JOIN is the lobby,
+      // which comes before dialing, not after it.
+      event.state != WebRtcViewModel.State.CALL_PRE_JOIN -> dialing = false
     }
   }
 }

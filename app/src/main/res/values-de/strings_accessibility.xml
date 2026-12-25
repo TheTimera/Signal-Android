@@ -26,6 +26,8 @@
   <string name="Accessibility__more_options">Weitere Optionen</string>
   <string name="Accessibility__call_ended">Anruf beendet</string>
   <string name="Accessibility__no_duration">00:00</string>
+  <!-- Shown instead of "Call ended" when a call this device placed was never picked up, or was busy -->
+  <string name="Accessibility__not_reached">Nicht erreicht</string>
   <string name="Accessibility__no_contacts_yet">Noch keine Kontakte. Wer dieses Gerät eingerichtet hat, muss zuerst einen Chat beginnen.</string>
   <string name="Accessibility__you_are_already_in_a_call">Du telefonierst bereits.</string>
 

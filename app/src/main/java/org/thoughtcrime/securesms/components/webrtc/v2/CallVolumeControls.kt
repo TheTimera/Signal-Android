@@ -38,7 +38,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import org.signal.core.ui.compose.IconButtons
 import org.thoughtcrime.securesms.R
 import org.signal.core.ui.R as CoreUiR
@@ -77,10 +79,17 @@ fun CallVolumeControls(
   var volume by remember { mutableIntStateOf(audioManager.getStreamVolume(AudioManager.STREAM_VOICE_CALL)) }
 
   // The hardware keys move the same stream, so the bar has to follow changes it did not cause.
+  //
+  // Read OFF the main thread. getStreamVolume is a binder call into AudioService, and AudioService
+  // waits whenever audioserver does. Measured on the test tablet on 25 December 2026: after an
+  // unanswered call Signal switches the audio mode back while the disconnect tone plays, that
+  // device's audio driver hangs for 4.6 to 6.7 seconds, and this read on the main thread froze the
+  // whole call screen for as long -- in a debug build long enough for Signal's ANR detector to kill
+  // the app. Plain Signal does not poll here and never noticed.
   LaunchedEffect(Unit) {
     while (true) {
       delay(POLL_MILLIS)
-      volume = audioManager.getStreamVolume(AudioManager.STREAM_VOICE_CALL)
+      volume = withContext(Dispatchers.IO) { audioManager.getStreamVolume(AudioManager.STREAM_VOICE_CALL) }
     }
   }
 
