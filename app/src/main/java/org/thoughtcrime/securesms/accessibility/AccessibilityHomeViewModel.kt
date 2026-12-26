@@ -17,6 +17,7 @@ import org.signal.core.util.eventbus.ThreadMode
 import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.events.WebRtcViewModel
+import org.thoughtcrime.securesms.recipients.RecipientUtil
 import java.text.Collator
 
 /**
@@ -73,10 +74,14 @@ class AccessibilityHomeViewModel : ViewModel() {
       val context = AppDependencies.application
       val contacts = mutableListOf<AccessibilityContact>()
 
+      // Strangers never become a tile: anyone who has the number could otherwise put themselves on
+      // this screen by sending one message. The check is the one Signal applies to incoming calls.
+      // No limit on the query, because it runs before the check -- with a limit of six, strangers
+      // would still push accepted contacts off the screen. The loop stops at six instead.
       val threadTable = SignalDatabase.threads
       threadTable.readerFor(
         threadTable.getRecentConversationList(
-          MAX_CONTACTS,
+          0, // limit -- none, see above
           false, // includeInactiveGroups
           true, // individualsOnly -- a simplified video call surface has no use for group threads
           false, // groupsOnly
@@ -88,7 +93,9 @@ class AccessibilityHomeViewModel : ViewModel() {
         var record = reader.getNext()
         while (record != null && contacts.size < MAX_CONTACTS) {
           val recipient = record.recipient.resolve()
-          contacts += AccessibilityContact(id = recipient.id, name = recipient.getDisplayName(context), color = recipient.avatarColor)
+          if (RecipientUtil.isCallRequestAccepted(recipient)) {
+            contacts += AccessibilityContact(id = recipient.id, name = recipient.getDisplayName(context), color = recipient.avatarColor)
+          }
           record = reader.getNext()
         }
       }
