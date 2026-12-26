@@ -36,7 +36,7 @@ The whole app, while the mode is on — the home screen, and what one tap on a t
 
 <details><summary>In detail</summary>
 
-Up to six one-to-one contacts, taken from the six most recent conversations. The layout is one tile per row in portrait up to three contacts and two per row above that; in landscape up to three per row. More than six and the squares would shrink below a comfortable target, so six is a cap, not a design statement.
+Up to six one-to-one contacts, taken from the six most recent conversations with people you have accepted. A stranger who writes does not get a tile until you accept them in the full app. The layout is one tile per row in portrait up to three contacts and two per row above that; in landscape up to three per row. More than six and the squares would shrink below a comfortable target, so six is a cap, not a design statement.
 
 The tiles are sorted **alphabetically**, not by recency, so a contact stays where the person learned to find it instead of moving after every call. Groups, SMS threads and "Note to self" are left out. Names follow the recipient, so a nickname set later arrives the next time the screen comes back into view. If there is no conversation yet, the screen says so instead of showing an empty grid.
 
