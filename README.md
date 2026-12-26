@@ -12,7 +12,7 @@ It **simplifies**; it does not lock the device down.
 |---|---|
 | Code | branch [`accessibility-mode`](../../tree/accessibility-mode), on top of Signal **8.40.2** |
 | Design rationale | [`ACCESSIBILITY_MODE.md`](../../blob/accessibility-mode/ACCESSIBILITY_MODE.md) |
-| Languages | English, German (two strings have no German text yet) |
+| Languages | English, German |
 | Licence | AGPL-3.0-only, same as Signal |
 
 ---
@@ -54,9 +54,11 @@ If the caregiver switched the camera or microphone button on, those appear in th
 
 While it rings, the avatar and name stay **centred**, reusing the lobby's own header. Signal's normal bar moves both into the top left corner the moment the call button is tapped, which makes the screen look as though something was lost.
 
+If nobody picks up, or the other side is busy, the tile screen says **Not reached** for a moment, so the person can tell that from something being broken.
+
 </details>
 
-**Outgoing calls are video only.** During a call there is one large, labelled **End Video Call** button and a volume column. Camera off, mute, camera switch and screen sharing are not there — unless the caregiver switches each one on.
+**Outgoing calls are video only.** During a call there is one large, labelled **End Video Call** button (**End Call** while this device sends no video) and a volume column. Camera off, mute, camera switch and screen sharing are not there — unless the caregiver switches each one on.
 
 <details><summary>In detail</summary>
 
@@ -82,7 +84,7 @@ The volume buttons are present from the lobby onwards, but invisible until the c
 
 </details>
 
-**Incoming calls fill the screen.** Decline and Answer, nothing else — unless the caregiver adds "Answer without video". While the mode is on, message notifications stay hidden by default; incoming calls still ring.
+**Incoming calls fill the screen.** Decline and Answer, nothing else — unless the caregiver adds "Answer without video". While the mode is on, message notifications stay hidden by default; incoming calls still ring. On a locked tablet the call can be answered or declined without unlocking it.
 
 <details><summary>In detail</summary>
 
@@ -174,9 +176,11 @@ The PIN is the safer lock but the harsher failure: a forgotten Signal PIN cannot
 This is personal work for one device, not a release.
 
 - It compiles, and it runs. The 8.40.2 debug APKs were built on 23 December 2026, and the `armeabi-v7a` build was installed the same day on a Galaxy Tab S2 (SM-T815) running LineageOS 18.1 / Android 11: it registered, stayed up, and Accessibility Mode opened from Settings. The screenshots above are older — they come from an Android 11 emulator run of 8.37.3 on 30 November 2026.
-- On that first start, Signal crashed once while creating its passphrase — `IllegalStateException: Not allowed to start service KeyCachingService: app is in background`, raised from `PassphraseActivity` by way of `PassphraseCreateActivity`. All three files involved are unmodified Signal code; the fork does not touch them. The next start went through and nothing crashed again.
-- **No release build exists for this code.** The last release build was 8.30.2 on 22 October 2026; R8 completed and produced APKs, which are unsigned. None of 8.37.3, 8.38.2 or 8.40.2 has ever been built, signed or started in release form.
-- **Everything that needs a connected call is unverified**: the in-call screen, the volume column, the microphone indicators, the self-view corner, the camera coming back by itself, the tap gesture, and how an incoming voice call behaves.
+- On that first start, Signal crashed once while creating its passphrase — `IllegalStateException: Not allowed to start service KeyCachingService: app is in background`, raised from `PassphraseActivity` by way of `PassphraseCreateActivity`. All three files involved are unmodified Signal code; the fork does not touch them. The next start went through, and that crash has not come back.
+- **One crash during a call is not explained.** On 26 December 2026 the app died about half a minute into an outgoing call: a native segmentation fault on a graphics thread (`EglThread`), with the tablet's Mali driver in the stack. It happened once and was not reproduced; whether unmodified Signal does the same on that tablet was not tested.
+- **No release build of this code has ever been run.** One of 8.40.2 was built on 24 December 2026, before the latest changes; R8 completed. What has been used on the tablet is the debug build.
+- **Calls were tested on that one tablet, 24 to 26 December 2026**, with real calls: placing, answering and declining; an incoming voice call; starting volume and speaker; the tap pattern in all four corners; waking and ringing while locked, with a device PIN set, and in deep Doze; a second caller hearing busy while a call goes on; Android's own consent dialog for screen sharing. **Not tested:** a headset, and actually sharing the screen past that dialog.
+- That tablet's audio driver can hang for several seconds after an unanswered call. The fork no longer freezes along with it, but cannot fix it.
 - Debug builds are signed with a locally generated Android debug certificate (`CN=Android Debug`). It identifies nobody, and it differs per machine — a rebuild on another computer cannot update an existing install, so the app would have to be uninstalled first, taking the account with it.
 - The build keeps Signal's application ID, so it **replaces** the official Signal app rather than sitting beside it, and Android will refuse to install it over an app signed by Signal.
 
@@ -195,7 +199,7 @@ Prerequisites beyond a normal Android checkout: **JDK 21** (Gradle is configured
 
 ## Relationship to upstream
 
-The fork is a series of commits on top of Signal 8.40.2, rebased onto new Signal releases rather than merged, so the change set stays readable. Its own strings live in separate `strings_accessibility.xml` files, because Signal's `strings.xml` comes from Transifex and is overwritten on every rebase. Three content descriptions do reuse Signal's existing keys, and those are the ones to re-check after each version jump.
+The fork is a series of commits on top of Signal 8.40.2, rebased onto new Signal releases rather than merged, so the change set stays readable. Its own strings live in separate `strings_accessibility.xml` files, because Signal's `strings.xml` comes from Transifex and is overwritten on every rebase. Six of Signal's existing keys are reused on purpose for call buttons; if Signal drops one, the build fails instead of the app.
 
 The reasoning behind the individual decisions — why the drag handle went, why the colours are Signal's own, why there is no back arrow on the answer screen — is in [`ACCESSIBILITY_MODE.md`](../../blob/accessibility-mode/ACCESSIBILITY_MODE.md) on the code branch.
 
